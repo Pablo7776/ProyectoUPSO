@@ -1,0 +1,16 @@
+-- Creación de la base de datos
+CREATE DATABASE IF NOT EXISTS proyectoPedidosDeComidas
+CHARACTER SET utf8mb4 
+COLLATE utf8mb4_unicode_ci;
+
+-- Indicar que base de datos usamos
+USE proyectoPedidosDeComidas;
+
+-- Crear una tabla
+CREATE TABLE IF NOT EXISTS gestionMenu (
+
+    id INT AUTO_INCREMENT PRIMARY KEY,
+    plato VARCHAR(100) NOT NULL,
+    descripcion VARCHAR(100) NOT NULL,
+    precio INT(8) NOT NULL UNIQUE
+);

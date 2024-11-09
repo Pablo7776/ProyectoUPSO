@@ -66,6 +66,7 @@ class Menu():
         if len(data) > 0:
             lista = []
             for fila in data:
+                print("hola")
                 objeto = Menu(fila).to_json()
                 lista.append(objeto)
             return lista

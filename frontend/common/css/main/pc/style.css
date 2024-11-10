@@ -1,0 +1,152 @@
+/* ==================================== */
+/*             GLOBAL STYLES            */
+/* ==================================== */
+* {
+    margin: 0;                    /* Elimina el margen por defecto */
+    padding: 0;                   /* Elimina el padding por defecto */
+    font-family:Arial, Helvetica, sans-serif; /* Usa la fuente definida en variables */
+    box-sizing: border-box;
+}
+
+a {
+    text-decoration: none;
+}
+
+body{
+    
+    background-color: #fff5f1; /* Color de fondo de la página */
+
+}
+
+
+
+/* ==================================== */
+/*                HEADER                */
+/* ==================================== */
+
+header {
+    
+    background-color:#e17e7e;
+    color: white;
+    align-items: center;
+    display: flex;
+    justify-content: space-between;
+}
+
+/* COLOR LINK */
+header a {
+    color: white;
+}
+
+/* LOGO */
+.logo img {
+    margin: 5px 40px;
+    width: 50px;
+    height: auto;
+}
+
+/* NAVEGACION */
+nav ul {
+    list-style-type: none;
+    display: flex;
+}
+
+nav ul li {
+    margin: 0 100px;
+}
+
+/* CONTENEDOR INICIO DE SESION Y CARRITO */
+.auth-cart-cart {
+    display: flex;
+    align-items: center; /* Alinea el enlace y el carrito verticalmente */
+}
+
+/* INICIO DE SESION */
+.auth-cart {
+    margin-right: 20px; 
+}
+
+/* CARRITO */
+.cart img {
+    margin-left: 20px;
+    margin-right: 40px;
+    width: 30px;
+    height: auto;
+}
+
+
+/* ==================================== */
+/*                 BODY                 */
+/* ==================================== */
+
+/* SLIDER */
+.slider{
+    position: relative; /* Esto asegura que los botones se posicionen respecto al slider */
+    width: 100%;
+    height: 100%;
+    /* background-color: rgb(255, 0, 0); */
+    overflow: hidden;
+}
+
+.imagenes {
+    width: 100%;
+    display: flex;
+    /* border: solid 5px black; */
+    transition: transform 0.8s ease-in-out; /* Añade la transición suave */
+
+}
+
+.imagen {
+    width: 100%;
+    flex-shrink: 0;
+}
+
+.imagen img {
+    width: 100%;
+    height: 100%;
+    /* border: solid 2px blue; */
+    object-fit: cover;
+}
+
+
+
+/* Estilos para los botones de navegación */
+button {
+    position: absolute;
+    top: 50%;
+    transform: translateY(-50%);
+    background-color: rgba(0, 0, 0, 0.329);
+    color: white;
+    border: none;
+    padding: 15px; /* Aumenta el padding para el tamaño del botón */
+    font-size: 1.5rem; /* Ajusta el tamaño de la fuente */
+    cursor: pointer;
+    border-radius: 50%; /* Hace que el botón sea circular */
+    width: 50px; /* Ancho del botón */
+    height: 50px; /* Alto del botón */
+    display: flex;
+    align-items: center; /* Centra el icono en el botón */
+    justify-content: center; /* Centra el icono en el botón */
+}
+
+button.prev {
+    left: 10px;
+}
+
+button.next {
+    right: 10px;
+}
+
+
+/* ENTRADAS */
+.comidas {
+    display: flex;
+    justify-content: space-between; /* Espacio entre los artículos */
+    flex-wrap: wrap; /* Para que los artículos se muevan a la siguiente fila si no hay espacio */
+}
+
+.comidas img{
+    width: 250px;
+    height: auto;
+
+}

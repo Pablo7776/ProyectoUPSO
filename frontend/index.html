@@ -1,0 +1,238 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Delivery</title>
+    <link rel="icon" href="/Front/assets/favicon.ico">
+
+    <link rel="stylesheet" href="/Pruebas/common/css/main/pc/style.css"> <!-- css/main/pc/style.ccs || para que pueda acceder al css para el diseño de pc-->
+    <link rel="stylesheet" href="/Pruebas/common/css/main/movil/style.css"> <!-- css/main/pc/style.ccs || para que pueda acceder al css para el diseño de movil-->
+</head>
+<body>
+    <header>
+        <div class="logo">
+            <img src="/Pruebas/assets/logo.png" alt="logo"> <!-- Imagen de logo -->
+        </div>
+
+        <nav>
+            <ul>
+                <li><a href="#inicio">Inicio</a></li>
+                <li><a href="#pedidos">Pedidos</a></li>
+                <li><a href="#contactos">Contactos</a></li>
+            </ul>
+        </nav>
+        
+        <div class="auth-cart-cart">
+            <div class="auth-cart">
+                <a href="#login">Iniciar Sesión</a>
+            </div>
+        
+            <div class="cart">
+                <a href="#">
+                    <img src="/Pruebas/assets/carrito.png" alt="cart"> <!-- Imagen de carrito -->
+                </a>
+            </div>
+        </div>
+    </header>
+
+    <main>
+        <!-- Slider Section -->
+        <div class="slider">
+            <div class="imagenes">
+                <section class="imagen">
+                    <img src="/Pruebas/assets/slider/SliderUno.png" alt=""> <!-- images/slider/SliderUno || Imagen slider uno, DE MOMENTO IMAGENES DE PRUEBA) -->
+                </section>
+    
+                <section class="imagen">
+                    <img src="/Pruebas/assets/slider/SliderDos.png" alt=""> <!-- images/slider/SliderDos || Imagen slider dos, DE MOMENTO IMAGENES DE PRUEBA -->
+                </section>
+                    
+                <section class="imagen">
+                    <img src="/Pruebas/assets/slider/SliderTres.png" alt=""> <!-- images/slider/SliderTres || Imagen slider tres DE MOMENTO IMAGENES DE PRUEBA -->
+                </section>
+    
+                <section class="imagen">
+                    <img src="/Pruebas/assets/slider/SliderCuatro.png" alt=""> <!-- images/slider/SliderCuatro || Imagen slider cuatro, DE MOMENTO IMAGENES DE PRUEBA) -->
+                </section>
+    
+            </div>
+    
+            <!-- Botón para ir a la imagen anterior -->
+            <button class="prev" onclick="prevSlide()">&#60;</button>
+    
+            <!-- Botón para ir a la siguiente imagen -->
+            <button class="next" onclick="nextSlide()">&#62;</button>
+    
+        </div>
+
+        <!-- <section class="entradas">
+            <br>
+            <h2>Entradas</h2>
+            <div class="comidas">
+                <article class="entrada1">
+                    <img src="/images/entradas/Entrada1.png" alt="">
+                    <p>Entrada1</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada2">
+                    <img src="/images/entradas/Entrada2.png" alt="">
+                    <p>Entrada2</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada3">
+                    <img src="/images/entradas/Entrada3.png" alt="">
+                    <p>Entrada3</p>
+                    <p>200$</p>
+    
+                </article>
+    
+                <article class="entrada4">
+                    <img src="/images/entradas/Entrada4.png" alt="">
+                    <p>Entrada4</p>
+                    <p>400$</p>
+    
+                </article>
+    
+                <article class="entrada5">
+                    <img src="/images/entradas/Entrada5.png" alt="">
+                    <p>Entrada5</p>
+                    <p>500$</p>
+    
+                </article>
+    
+            </div>
+    
+        </section>
+
+        <section class="entradas">
+            <br>
+            <h2>Hamburguesas</h2>
+            <div class="comidas">
+                <article class="entrada1">
+                    <img src="/images/entradas/Entrada1.png" alt="">
+                    <p>Entrada1</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada2">
+                    <img src="/images/entradas/Entrada2.png" alt="">
+                    <p>Entrada2</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada3">
+                    <img src="/images/entradas/Entrada3.png" alt="">
+                    <p>Entrada3</p>
+                    <p>200$</p>
+    
+                </article>
+    
+                <article class="entrada4">
+                    <img src="/images/entradas/Entrada4.png" alt="">
+                    <p>Entrada4</p>
+                    <p>400$</p>
+    
+                </article>
+    
+                <article class="entrada5">
+                    <img src="/images/entradas/Entrada5.png" alt="">
+                    <p>Entrada5</p>
+                    <p>500$</p>
+    
+                </article>
+    
+            </div>
+    
+        </section>
+
+        <section class="entradas">
+            <br>
+            <h2>Postres</h2>
+            <div class="comidas">
+                <article class="entrada1">
+                    <img src="/images/entradas/Entrada1.png" alt="">
+                    <p>Entrada1</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada2">
+                    <img src="/images/entradas/Entrada2.png" alt="">
+                    <p>Entrada2</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada3">
+                    <img src="/images/entradas/Entrada3.png" alt="">
+                    <p>Entrada3</p>
+                    <p>200$</p>
+    
+                </article>
+    
+                <article class="entrada4">
+                    <img src="/images/entradas/Entrada4.png" alt="">
+                    <p>Entrada4</p>
+                    <p>400$</p>
+    
+                </article>
+    
+                <article class="entrada5">
+                    <img src="/images/entradas/Entrada5.png" alt="">
+                    <p>Entrada5</p>
+                    <p>500$</p>
+    
+                </article>
+    
+            </div>
+    
+        </section>
+
+        <section class="entradas">
+            <br>
+            <h2>Bebidas</h2>
+            <div class="comidas">
+                <article class="entrada1">
+                    <img src="/images/entradas/Entrada1.png" alt="">
+                    <p>Entrada1</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada2">
+                    <img src="/images/entradas/Entrada2.png" alt="">
+                    <p>Entrada2</p>
+                    <p>100$</p>
+                </article>
+    
+                <article class="entrada3">
+                    <img src="/images/entradas/Entrada3.png" alt="">
+                    <p>Entrada3</p>
+                    <p>200$</p>
+    
+                </article>
+    
+                <article class="entrada4">
+                    <img src="/images/entradas/Entrada4.png" alt="">
+                    <p>Entrada4</p>
+                    <p>400$</p>
+    
+                </article>
+    
+                <article class="entrada5">
+                    <img src="/images/entradas/Entrada5.png" alt="">
+                    <p>Entrada5</p>
+                    <p>500$</p>
+    
+                </article>
+    
+            </div>
+    
+        </section> -->
+
+    </main>
+
+    <script src="/common/js/main/slider.js"></script> <!-- js/main/slider.js || para el acceder al script para el slider -->
+    
+</body>
+</html>

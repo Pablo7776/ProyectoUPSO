@@ -3,24 +3,26 @@
 <head>
     <meta charset="UTF-8">
     <title>Clase</title>
-    <script src="js/admin.js" defer></script>
-</head>
-<body>
-    <form>
-        <label for="nombre">Nombre:</label>
-        <input type="text" id="nombre">
-        <label for="apellido">Apellido:</label>
-        <input type="text" id="apellido">
-        <label for="dni">DNI:</label>
-        <input type="number" id="dni">
-        <label for="email">Email:</label>
-        <input type="email" id="email">
-        <button type="button" onclick="crearPersona()">Cargar</button>
-    </form>
+    <!DOCTYPE html>
+    <html lang="es-AR">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Dashboard</title>
+            <link rel="stylesheet" href="css/styles.css">
+        </head>
+        <body>
+            <header> 
+                <h2> Bienvenido <span id="username"> </span> </h2>  
+            </header>
+            <main class="container">            
+                <p id="message"></p>
+                <button id="load-products-btn" onclick="getProductsByUser()" > Cargar productos 
+                    <span class="loading-spinner" id="loading-spinner"></span>
+                </button>
+            </main>            
+        </body>
     
-    <button type="button" onclick="getAllMenus()">Mostrar Menu</button>
-    
-    <!-- Contenedor para mostrar los menús -->
-    <div id="menu-list"></div>
-</body>
-</html>
+        <script src="../common/js/common.js"></script>
+        <script src="js/dashboard.js"> </script>        
+    </html>

@@ -8,6 +8,7 @@
     <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
+    <!--
     <div id="form-iniciarSesion" class="formulario">
         <h1>Inicio de sesión</h1>
         <form method="post">
@@ -23,26 +24,25 @@
             <button type="button" id="btn-registrarse">REGISTRARSE</button>
         </form>
     </div>
+-->
+    <main class="container">
+        <h2>Iniciar Sesión</h2>
+        <form id="loginForm">
+            <label for="username">Usuario:</label>
+            <input type="text" id="username" name="username" required>
 
-    <div id="form-registrarse" class="formulario" style="display: none;">
-        <h1>Registrarse</h1>
-        <form method="get">
-            <div class="name">
-                <label>Nombre</label>
-                <input type="text" required>
-            </div>
-            <div class="surname">
-                <label>Apellido</label>
-                <input type="text" required>
-            </div>
-            <div class="password">
-                <label>Contraseña</label>
-                <input type="password" required>
-            </div>
-            <button type="submit">REGISTRARSE</button>
+            <label for="password">Contraseña:</label>
+            <input type="password" id="password" name="password" required>
+
+            <button type="button" id="login-btn" onclick="userLogin()">Ingresar
+                <span class="loading-spinner" id="loading-spinner"></span>
+            </button>
         </form>
-    </div>
+        <p id="message"></p>
+    </main>
 
     <script src="./js/javaScript.js"></script>
+    <script src="../common/js/common.js"></script>
+    <script src="js/login.js"></script>
 </body>
 </html>

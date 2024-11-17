@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <title>Clase</title>
+    <!DOCTYPE html>
+    <html lang="es-AR">
+        <head>
+            <meta charset="UTF-8">
+            <meta name="viewport" content="width=device-width, initial-scale=1.0">
+            <title>Dashboard</title>
+            <link rel="stylesheet" href="css/style.css">
+        </head>
+        <body>
+            <header> 
+                <h2> Bienvenido <span id="username"> </span> </h2>  
+            </header>
+            <main class="container">            
+                <p id="message"></p>
+                <button id="load-products-btn" onclick="getProductsByUser()" > Cargar productos 
+                    <span class="loading-spinner" id="loading-spinner"></span>
+                </button>
+            </main>            
+        </body>
+    
+        <script src="../common/js/common.js"></script>
+        <script src="js/dashboard.js"> </script>        
+    </html>

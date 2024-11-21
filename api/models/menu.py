@@ -3,21 +3,31 @@ from api.db.db_config import get_db_connection, DBError
 class Menu():
     schema = {
         "plato": str,
-        "descripcion" : str,
-        "precio" : int
+        "descripcion": str,
+        "precio": int,
+        "categoria": str  # Cambiamos ENUM a str, validaremos manualmente los valores aceptados
     }
 
+    VALID_CATEGORIES = {"entrada", "plato principal", "postre"}
+
     @classmethod
-    def validate(cls,data):
-        if data == None or type(data) != dict:
+    def validate(cls, data):
+        if data is None or type(data) != dict:
             return False
-        # Control: data contiene todas las claves?
-        for key in Menu.schema: # EL PROFE CAMBIA PERSON.SCHEMA POR CLS.SCHEMA
+
+        # Control: ¿data contiene todas las claves?
+        for key in cls.schema:  # Se utiliza cls.schema en lugar de Menu.schema
             if key not in data:
                 return False
-            # Control: cada valor es del tipo correcto?
-            if type(data[key]) != Menu.schema[key]:
+
+            # Control: ¿cada valor es del tipo correcto?
+            if type(data[key]) != cls.schema[key]:
                 return False
+
+        # Validar que la categoría sea válida
+        if data["categoria"] not in cls.VALID_CATEGORIES:
+            return False
+
         return True
 
     # Constructor base (se tiene en cuenta el orden de las columnas en la base de datos!)
@@ -26,6 +36,7 @@ class Menu():
         self._plato = data[1]
         self._descripcion = data[2]
         self._precio = data[3]
+        self._categoria = data[4]
 
     # Conversión a objeto JSON
     def to_json(self):
@@ -33,8 +44,10 @@ class Menu():
             "id": self._id,
             "plato": self._plato,
             "descripcion": self._descripcion,
-            "precio": self._precio
-        }    
+            "precio": self._precio,
+            "categoria": self._categoria
+        }
+
     
     @classmethod   
     def get_menu_by_id(cls, id):
@@ -94,9 +107,10 @@ class Menu():
             # Insertar en la base de datos
             precio = data["precio"]
             descripcion = data["descripcion"]
+            categoria = data["categoria"]
             cursor.execute(
-                'INSERT INTO gestionMenu (plato, descripcion, precio) VALUES (%s, %s, %s)',
-                (plato, descripcion, precio)
+                'INSERT INTO gestionMenu (plato, descripcion, precio, categoria) VALUES (%s, %s, %s, %s)',
+                (plato, descripcion, precio, categoria)
             )
             connection.commit()
 
@@ -148,9 +162,10 @@ class Menu():
         # Actualización en la BD con los nuevos datos
         precio = data["precio"]
         descripcion = data["descripcion"]
+        categoria = data["categoria"]
         cursor.execute(
-            'UPDATE gestionMenu SET plato = %s, descripcion = %s, precio = %s WHERE id = %s',
-            (plato, descripcion, precio, id)
+            'UPDATE gestionMenu SET plato = %s, descripcion = %s, precio = %s, categoria = %s WHERE id = %s',
+            (plato, descripcion, precio, categoria, id)
         )
         connection.commit()
 

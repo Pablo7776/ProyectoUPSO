@@ -24,14 +24,21 @@
                 <label for="precio">Precio:</label>
                 <input type="number" id="precio" name="precio" step="1" min="0" required>
             </div>
+            <div>
+                <label for="categoria">Categoría:</label>
+                <select id="categoria" name="categoria" required>
+                    <option value="">Seleccione una categoría</option>
+                    <option value="entrada">Entrada</option>
+                    <option value="plato principal">Plato Principal</option>
+                    <option value="postre">Postre</option>
+                </select>
+            </div>
             <button type="submit">Cargar Menú</button>
         </form>
         <p id="message"></p>
     </main>
 
-    
     <script src="../common/js/common.js"></script>
     <script src="js/cargarMenu.js"></script>
-
 </body>
 </html>

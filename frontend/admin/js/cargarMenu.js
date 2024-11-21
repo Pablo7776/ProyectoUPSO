@@ -8,6 +8,7 @@ document.addEventListener("DOMContentLoaded", () => {
         const plato = document.getElementById("nombre").value.trim();
         const descripcion = document.getElementById("descripcion").value.trim();
         const precio = parseInt(document.getElementById("precio").value.trim(), 10);
+        const categoria = document.getElementById("categoria").value;
 
         const token = localStorage.getItem("token"); // Asegúrate de tener un token válido
         if (!token) {
@@ -15,7 +16,12 @@ document.addEventListener("DOMContentLoaded", () => {
             return;
         }
 
-        // Validación adicional por si se requiere
+        // Validación adicional
+        if (!categoria) {
+            messageElement.textContent = "Por favor, selecciona una categoría.";
+            return;
+        }
+
         if (isNaN(precio) || precio < 0) {
             messageElement.textContent = "El precio debe ser un número entero positivo.";
             return;
@@ -25,8 +31,8 @@ document.addEventListener("DOMContentLoaded", () => {
             plato,
             descripcion,
             precio,
+            categoria,
         };
-
 
         console.log(data);
         fetch(`${apiURL}/menuNuevo`, {
@@ -45,12 +51,12 @@ document.addEventListener("DOMContentLoaded", () => {
             })
             .then((result) => {
                 messageElement.textContent = "Menú cargado correctamente.";
-                messageElement.classList.add('success');
+                messageElement.classList.add("success");
                 form.reset();
             })
             .catch((error) => {
                 messageElement.textContent = error.message || "Error al cargar el menú.";
-                messageElement.classList.add('error');
+                messageElement.classList.add("error");
             });
     });
 });

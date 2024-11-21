@@ -1,3 +1,4 @@
+
 <!DOCTYPE html>
 <html lang="es">
 <head>
@@ -9,20 +10,30 @@
             <meta charset="UTF-8">
             <meta name="viewport" content="width=device-width, initial-scale=1.0">
             <title>Dashboard</title>
-            <link rel="stylesheet" href="css/styles.css">
+            <!--<link rel="stylesheet" href="css/styles.css">-->
         </head>
         <body>
             <header> 
                 <h2> Bienvenido <span id="username"> </span> </h2>  
             </header>
+ 
+            
             <main class="container">            
                 <p id="message"></p>
-                <button id="load-products-btn" onclick="getProductsByUser()" > Cargar productos 
+                <!--
+                <button id="load-products-btn" onclick="getProductsByUser()">Mostrar Menu 
                     <span class="loading-spinner" id="loading-spinner"></span>
                 </button>
-            </main>            
+                -->
+                <button id="load-menus-btn" onclick="redirectToMenusPage()">Ver Menús</button>
+                <button id="load-menus-btn" onclick="redirigirCArgarMenu()">Cargar Menú</button>
+
+
+            </main>
+            
         </body>
     
         <script src="../common/js/common.js"></script>
         <script src="js/dashboard.js"> </script>        
     </html>
+

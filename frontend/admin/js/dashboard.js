@@ -1,3 +1,5 @@
+
+
 document.addEventListener("DOMContentLoaded", () => {
     // Cargar el token de localStorage
     const token = localStorage.getItem('token');
@@ -11,6 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
     }
 });
 
+/*
 function getProductsByUser(){
     const token = localStorage.getItem('token');
     const id = localStorage.getItem('id');
@@ -41,7 +44,8 @@ function getProductsByUser(){
         };
 
         // Realizar la solicitud de creación de usuario
-        fetch(`${apiURL}/user/${id}/product`, requestOptions)
+        //fetch(`${apiURL}/user/${id}/product`, requestOptions)
+        fetch(`${apiURL}/menus`, requestOptions)
             .then(response => handleResponse(response))
             .then(response => {
                 // Productos cargados correctamente
@@ -65,4 +69,77 @@ function getProductsByUser(){
                 submitBtn.disabled = false;
             });
         }
+}
+        */
+
+function getProductsByUser() {
+    const token = localStorage.getItem('token');
+    const id = localStorage.getItem('id');
+    if (token && id) {
+        console.log("Cargando menús");
+
+        const messageElement = document.getElementById("message");
+        const submitBtn = document.getElementById('load-products-btn');
+        const spinner = document.getElementById('loading-spinner');
+        const menusContainer = document.getElementById('menus-container');
+
+        messageElement.classList.remove('error', 'success');
+        messageElement.innerHTML = "Cargando menús...";
+        spinner.style.display = 'inline-block';
+        submitBtn.disabled = true;
+
+        const requestOptions = {
+            method: 'GET',
+            headers: {
+                "Content-Type": "application/json",
+                "x-access-token": token
+            }
+        };
+
+        fetch(`${apiURL}/menus`, requestOptions)
+            .then(response => handleResponse(response))
+            .then(menus => {
+                // Menús cargados correctamente
+                messageElement.innerHTML = "Menús cargados correctamente";
+                messageElement.classList.add('success');
+
+                // Limpia el contenedor antes de agregar los menús
+                menusContainer.innerHTML = '';
+
+                // Renderiza los menús
+                menus.forEach(menu => {
+                    const menuItem = document.createElement('div');
+                    menuItem.classList.add('menu-item');
+                    menuItem.innerHTML = `
+                        <h3>${menu.plato}</h3>
+                        <p><strong>ID:</strong> ${menu.id}</p>
+                        <p>${menu.descripcion}</p>
+                    `;
+                    menusContainer.appendChild(menuItem);
+                });
+            })
+            .catch(error => {
+                // Manejo de errores
+                if (error.message === "Failed to fetch") {
+                    messageElement.innerHTML = "No se pudo conectar con el servidor. Verifique su conexión o intente más tarde.";
+                } else {
+                    messageElement.innerHTML = error.message || "Error al cargar los menús";
+                }
+                messageElement.classList.add('error');
+            })
+            .finally(() => {
+                spinner.style.display = 'none';
+                submitBtn.disabled = false;
+            });
+    }
+}
+
+
+
+function redirectToMenusPage() {
+    window.location.href = "menus.html";
+}
+
+function redirigirCArgarMenu() {
+    window.location.href = "cargarMenu.html";
 }

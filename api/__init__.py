@@ -8,5 +8,7 @@ CORS(app)
 def test():
     return jsonify({"message" : "test ok"})
 
-import api.routes.menu
+
 import api.routes.user
+import api.routes.categoria
+import api.routes.plato

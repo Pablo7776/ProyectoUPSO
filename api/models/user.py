@@ -4,115 +4,109 @@ import jwt
 import datetime
 from api import app
 
-
-app.config['SECRET_KEY'] = "clave_app" #es mejor definir SECRET_KEY usando variables de entorno.!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!
-
+app.config['SECRET_KEY'] = "clave_app"  # Se recomienda usar variables de entorno para SECRET_KEY
 
 class User():
     schema = {
-        "username": str,
-        "password" : str
+        "nombre": str,
+        "email": str,
+        "contrasena": str,
+        "rol": str  # Puede ser 'usuario' o 'administrador'
     }
 
-
     @classmethod
-    def validate(cls,data):
-        if data == None or type(data) != dict:
+    def validate(cls, data):
+        if data is None or type(data) != dict:
             return False
-        # Control: data contiene todas las claves?
         for key in cls.schema:
             if key not in data:
                 return False
-            # Control: cada valor es del tipo correcto?
             if type(data[key]) != cls.schema[key]:
                 return False
+        # Validar rol como un valor permitido
+        if "rol" in data and data["rol"] not in ["usuario", "administrador"]:
+            return False
         return True
-    
-    # Constructor base (se tiene en cuenta el orden de las columnas en la base de datos!)
+
     def __init__(self, data):
-        self._id = data[0]
-        self._username = data[1]
-        self._password = data[2]
+        self._id_usuario = data[0]
+        self._nombre = data[1]
+        self._email = data[2]
+        self._rol = data[4]
 
-
-    # Conversión a objeto JSON
     def to_json(self):
         return {
-            "id": self._id,
-            "username": self._username,
-            #"password": self._password
-        } 
-    
+            "id_usuario": self._id_usuario,
+            "nombre": self._nombre,
+            "email": self._email,
+            "rol": self._rol
+        }
+
     @classmethod
     def register(cls, data):
-
-
         if not cls.validate(data):
             raise DBError({"message": "Campos/valores inválidos", "code": 400})
-        
-        username = data["username"]
-        password = data["password"]
 
+        nombre = data["nombre"]
+        email = data["email"]
+        contrasena = data["contrasena"]
+        rol = data.get("rol", "usuario")  # Valor por defecto: 'usuario'
 
-        # Buscar si existe un usuario con el mismo nombre
         connection = get_db_connection()
         cursor = connection.cursor()
-        cursor.execute('SELECT id FROM users WHERE username = %s', (username,))
+        # Verificar si el email ya existe
+        cursor.execute('SELECT id_usuario FROM Usuarios WHERE email = %s', (email,))
         row = cursor.fetchone()
-
 
         if row is not None:
-            raise DBError({"message": "Ya existe un usuario con ese nombre", "code": 400})
-        
-        # Generar el hash de la contraseña
-        hashed_password = generate_password_hash(password, method='pbkdf2:sha256')
-        
-        # Guardar el usuario en la base de datos con la contraseña hasheada        
-        cursor.execute('INSERT INTO users (username, password) VALUES (%s, %s)', (username, hashed_password))
+            raise DBError({"message": "Ya existe un usuario con ese email", "code": 400})
+
+        # Generar hash de la contraseña
+        hashed_password = generate_password_hash(contrasena, method='pbkdf2:sha256')
+
+        # Insertar el nuevo usuario
+        cursor.execute(
+            'INSERT INTO Usuarios (nombre, email, contrasena, rol) VALUES (%s, %s, %s, %s)',
+            (nombre, email, hashed_password, rol)
+        )
         connection.commit()
 
-
-        """ obtener el id del registro creado """
+        # Obtener el ID del nuevo usuario
         cursor.execute('SELECT LAST_INSERT_ID()')
         row = cursor.fetchone()
-        id = row[0]
+        id_usuario = row[0]
 
-
-        # Recuperar el objeto creado
-        cursor.execute('SELECT * FROM users WHERE id = %s', (id, ))
+        # Recuperar el usuario creado
+        cursor.execute('SELECT * FROM Usuarios WHERE id_usuario = %s', (id_usuario,))
         nuevo = cursor.fetchone()
         cursor.close()
         connection.close()
         return User(nuevo).to_json()
-    
-
 
     @classmethod
     def login(cls, auth):
-        
         if not auth or not auth.username or not auth.password:
             raise DBError({"message": "No autorizado", "code": 401})
 
-
         connection = get_db_connection()
         cursor = connection.cursor()
-        # Buscar el usuario por nombre de usuario
-        cursor.execute('SELECT id, username, password FROM users WHERE username = %s', (auth.username,))
+        # Buscar usuario por email
+        cursor.execute('SELECT id_usuario, nombre, email, contrasena, rol FROM Usuarios WHERE email = %s', (auth.username,))
         row = cursor.fetchone()
 
-
-        # row[2] contiene el hash de la contraseña
-        if not row or not check_password_hash(row[2], auth.password): 
+        if not row or not check_password_hash(row[3], auth.password):  # row[3] es la contraseña hasheada
             raise DBError({"message": "No autorizado", "code": 401})
 
-
-        # Obtener la hora actual en UTC y convertirla a un timestamp
-        exp_timestamp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=1)).timestamp()
-        
         # Generar token JWT
+        exp_timestamp = (datetime.datetime.now(datetime.timezone.utc) + datetime.timedelta(minutes=60)).timestamp()
         token = jwt.encode({
-            'username': auth.username,
-            'id': row[0],
+            'nombre': row[1],
+            'id_usuario': row[0],
+            'rol': row[4],
             'exp': exp_timestamp
-        }, app.config['SECRET_KEY'], algorithm = "HS256")
-        return {"token": token, "username": auth.username, "id": row[0]}
+        }, app.config['SECRET_KEY'], algorithm="HS256")
+
+        cursor.close()
+        connection.close()
+
+        return {"token": token, "nombre": row[1], "email": row[2], "rol": row[4], "id_usuario": row[0]}

@@ -1,0 +1,15 @@
+from api import app
+from api.models.pedido import Pedido
+from flask import jsonify, request
+
+
+
+@app.route('/nuevoPedido', methods = ['POST'])
+def create_pedido():
+    data = request.get_json()
+    try:
+        pedido = Pedido.create_pedido(data)
+        return jsonify( pedido) , 201
+    except Exception as e:
+        return jsonify( {"message" : e.args[0]}), 400
+    

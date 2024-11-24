@@ -10,13 +10,16 @@
         <main class="container">
             <h2>Registro de Administrador</h2>
             <form id="register-form">
-                <label for="username">Administrador:</label>
+                <label for="username">nombre del administrador:</label>
                 <input type="text" id="username" name="username" required>
+
+                <label for="email">email del administrador:</label>
+                <input type="text" id="email" name="email" required>
 
                 <label for="password">Contraseña:</label>
                 <input type="password" id="password" name="password" required>
 
-                <button type="button" id="register-btn" onclick="userRegister()">Registrarse
+                <button type="button" id="register-btn" onclick="AdministradorRegister()">Registrarse
                     <span class="loading-spinner" id="loading-spinner"></span>
                 </button>
             </form>

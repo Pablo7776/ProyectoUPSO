@@ -15,16 +15,21 @@ class User():
     }
 
     @classmethod
-    def validate(cls, data):
+    def validate(cls, data):    
+        print (data)
         if data is None or type(data) != dict:
+            print("error en el diccionario")
             return False
         for key in cls.schema:
             if key not in data:
+                print("error en key")
                 return False
             if type(data[key]) != cls.schema[key]:
+                print("error en type")
                 return False
         # Validar rol como un valor permitido
         if "rol" in data and data["rol"] not in ["usuario", "administrador"]:
+            print("error en rol")
             return False
         return True
 

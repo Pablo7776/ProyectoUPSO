@@ -1,7 +1,11 @@
-function userRegister(){
+function AdministradorRegister() {
+
+
+
     // Obtener los valores ingresados en el formulario
-    const username = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
+    const nombre = document.getElementById('username').value.trim();
+    const email = document.getElementById('email').value.trim();
+    const contrasena = document.getElementById('password').value.trim();
 
     // Elemento para mostrar mensajes al usuario
     const messageElement = document.getElementById("message");
@@ -12,17 +16,24 @@ function userRegister(){
     const spinner = document.getElementById('loading-spinner');
 
     // Validación de campos
-    if (!username || !password) {
-        messageElement.innerHTML = "Por favor, complete ambos campos.";
+    if (!nombre || !email || !contrasena) {
+        messageElement.innerHTML = "Por favor, complete todos los campos.";
+        messageElement.classList.add('error');
+        return;
+    }
+
+    // Validación básica del formato del email
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+        messageElement.innerHTML = "Ingrese un correo electrónico válido.";
         messageElement.classList.add('error');
         return;
     }
 
     // Mostrar un mensaje de carga
     messageElement.innerHTML = "Registrando su cuenta...";
-    // Mostrar el spinner y desactivar el botón mientras se procesa la solicitud
-    spinner.style.display = 'inline-block';
-    submitBtn.disabled = true;
+    spinner.style.display = 'inline-block'; // Mostrar el spinner
+    submitBtn.disabled = true; // Desactivar el botón mientras se procesa la solicitud
 
     // Configuración de la solicitud
     const requestOptions = {
@@ -30,27 +41,32 @@ function userRegister(){
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ username, password })
+        body: JSON.stringify({ nombre, email, contrasena, rol: 'administrador' }) // Se incluye el rol para registrar un administrador
     };
 
     // Realizar la solicitud de creación de usuario
-    fetch(apiURL + '/register', requestOptions)
-        .then(response => handleResponse(response))
+    fetch(apiURL + '/register', requestOptions) // Asegúrate de que `apiURL` esté definido correctamente
         .then(response => {
-            // El usuario se creó correctamente, si es necesario se usa el 
-            // objeto response para ejecutar más acciones
-            console.log(response)
-            messageElement.innerHTML = "Usuario creado correctamente";
-            messageElement.classList.add('success');            
+            if (!response.ok) {
+                return response.json().then(err => {
+                    throw new Error(err.message || "Error desconocido");
+                });
+            }
+            return response.json(); // Parsear la respuesta JSON
+        })
+        .then(response => {
+            // El usuario se creó correctamente
+            console.log(response);
+            messageElement.innerHTML = "Administrador creado correctamente.";
+            messageElement.classList.add('success');
         })
         .catch(error => {
-            // Hubo algún error, ya sea en respueta de la API o error de conexión
+            // Hubo algún error en la respuesta de la API o en la conexión
             if (error.message === "Failed to fetch") {
                 messageElement.innerHTML = "No se pudo conectar con el servidor. Verifique su conexión o intente más tarde.";
             } else {
-                messageElement.innerHTML = error.message || "Error al crear el usuario";
+                messageElement.innerHTML = error.message || "Error al registrar el administrador.";
             }
-            messageElement.classList.add('error');
             messageElement.classList.add('error');
         })
         .finally(() => {

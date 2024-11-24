@@ -13,7 +13,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
        // Función para cargar todos los menús
        function cargarMenus() {
-        fetch(`${apiURL}/menus`, {
+        fetch(`${apiURL}/platos`, {
             method: 'GET',
             headers: {
                 "Content-Type": "application/json",

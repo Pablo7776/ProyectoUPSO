@@ -31,4 +31,40 @@ CREATE TABLE Platos (
     id_categoria INT NOT NULL,
     calificacion_promedio DECIMAL(3, 2) DEFAULT 0, -- Promedio de las valoraciones
     FOREIGN KEY (id_categoria) REFERENCES Categorias(id_categoria)
+
+
+
+
+CREATE TABLE Pedidos (
+    id_pedido INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    fecha_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+    estado ENUM('pendiente', 'en preparación', 'enviado', 'entregado', 'cancelado') DEFAULT 'pendiente',
+    precio_total DECIMAL(10, 2) NOT NULL,
+    metodo_pago ENUM('tarjeta', 'efectivo', 'otro') NOT NULL,
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario)
+);
+
+
+CREATE TABLE Detalle_Pedido (
+    id_detalle INT AUTO_INCREMENT PRIMARY KEY,
+    id_pedido INT NOT NULL,
+    id_plato INT NOT NULL,
+    cantidad INT NOT NULL,
+    subtotal DECIMAL(10, 2) NOT NULL,
+    FOREIGN KEY (id_pedido) REFERENCES Pedidos(id_pedido),
+    FOREIGN KEY (id_plato) REFERENCES Platos(id_plato)
+);
+
+
+
+CREATE TABLE Comentarios (
+    id_comentario INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,
+    id_plato INT NOT NULL,
+    comentario TEXT,
+    calificacion INT CHECK (calificacion BETWEEN 1 AND 5), -- Escala de 1 a 5
+    fecha_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario),
+    FOREIGN KEY (id_plato) REFERENCES Platos(id_plato)
 );

@@ -12,3 +12,4 @@ def test():
 import api.routes.user
 import api.routes.categoria
 import api.routes.plato
+import api.routes.pedido

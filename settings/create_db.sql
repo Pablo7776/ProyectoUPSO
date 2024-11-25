@@ -11,7 +11,7 @@ CREATE TABLE Usuarios (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
-    contraseña VARCHAR(255) NOT NULL,
+    contrasena VARCHAR(255) NOT NULL,
     rol ENUM('usuario', 'administrador') DEFAULT 'usuario' NOT NULL -- Define si es cliente o admin
 
 );
@@ -32,7 +32,7 @@ CREATE TABLE Platos (
     calificacion_promedio DECIMAL(3, 2) DEFAULT 0, -- Promedio de las valoraciones
     FOREIGN KEY (id_categoria) REFERENCES Categorias(id_categoria)
 
-
+);
 
 
 CREATE TABLE Pedidos (

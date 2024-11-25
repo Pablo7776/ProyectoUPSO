@@ -13,3 +13,11 @@ def create_pedido():
     except Exception as e:
         return jsonify( {"message" : e.args[0]}), 400
     
+
+@app.route('/pedidos', methods = ['GET'])
+def get_all_pedidos():
+    try:
+        pedido = Pedido.get_all_pedidos()
+        return jsonify( pedido ), 200
+    except Exception as e:
+        return jsonify( {"message": e.args[0]} ), 400

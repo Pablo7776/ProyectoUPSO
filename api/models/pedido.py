@@ -95,6 +95,7 @@ class Pedido():
 
             # Procesar los detalles del pedido
             precio_total = 0.0
+            print(data["platos"])
             for plato in data["platos"]:
                 if "id_plato" not in plato or "cantidad" not in plato:
                     raise DBError("Cada plato debe tener id_plato y cantidad")
@@ -105,9 +106,11 @@ class Pedido():
                 if not row:
                     raise DBError(f"Plato con id_plato {plato['id_plato']} no encontrado")
 
-                precio = row[0]
+                precio = float(row[0])
                 subtotal = precio * plato["cantidad"]
                 precio_total += subtotal
+                print(plato)
+                print(precio)
 
                 # Insertar en la tabla Detalle_Pedido
                 cursor.execute(
@@ -148,3 +151,64 @@ class Pedido():
             "metodo_pago": nuevo_pedido[5],
             "platos": data["platos"]  # Devolvemos los platos enviados
         }
+
+
+
+    @classmethod
+    def get_all_pedidos(cls):
+        """
+        Recupera todos los pedidos y sus detalles de la base de datos.
+        """
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        try:
+            # Obtener todos los pedidos
+            cursor.execute('SELECT * FROM Pedidos')
+            pedidos = cursor.fetchall()
+            print(pedidos)  # Depuración: mostrar pedidos crudos
+
+            if len(pedidos) > 0:
+                lista_pedidos = []
+
+                for pedido in pedidos:
+                    id_pedido = pedido[0]
+
+                    # Obtener los detalles del pedido
+                    cursor.execute(
+                        '''
+                        SELECT p.nombre, dp.cantidad 
+                        FROM Detalle_Pedido dp
+                        JOIN Platos p ON dp.id_plato = p.id_plato
+                        WHERE dp.id_pedido = %s
+                        ''',
+                        (id_pedido,)
+                    )
+                    detalles = cursor.fetchall()
+
+                    # Convertir detalles en una lista de diccionarios
+                    detalles_lista = [
+                        {"nombre": plato[0], "cantidad": plato[1]}
+                        for plato in detalles
+                    ]
+
+                    # Crear un diccionario del pedido con sus detalles
+                    pedido_objeto = {
+                        "id": pedido[0],
+                        "id_usuario": pedido[1],
+                        "fecha_hora": pedido[2],
+                        "estado": pedido[3],
+                        "precio_total": float(pedido[4]),
+                        "metodo_pago": pedido[5],
+                        "platos": detalles_lista
+                    }
+                    lista_pedidos.append(pedido_objeto)
+
+                return lista_pedidos
+
+            # Si no hay pedidos, lanzar un error
+            raise DBError("No existen pedidos en la base de datos")
+        except Exception as e:
+            raise DBError(f"Error al recuperar los pedidos: {str(e)}")
+        finally:
+            cursor.close()
+            conn.close()

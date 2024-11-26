@@ -212,3 +212,40 @@ class Pedido():
         finally:
             cursor.close()
             conn.close()
+
+
+
+    @classmethod
+    def update_pedidos(cls, id):
+    
+            connection = get_db_connection()
+            cursor = connection.cursor()
+
+            # Verificar si el pedido existe
+            cursor.execute('SELECT * FROM Pedidos WHERE id_pedido = %s', (id,))
+            row = cursor.fetchone()
+            print("|||||||||||||||||||||||||||")
+            print(id)
+            print("|||||||||||||||||||||||||||")
+            if not row:
+                raise DBError("Pedido no encontrado")
+
+            # Obtener el estado actual
+            estado_actual = row[3]  
+            print(estado_actual)
+            # Lógica para actualizar el estado basado en el estado actual
+            if estado_actual == 'pendiente':
+                nuevo_estado = 'en preparación'
+            elif estado_actual == 'en preparación':
+                nuevo_estado = 'enviado'
+            elif estado_actual == 'enviado':
+                nuevo_estado = 'entregado'
+            else:
+                raise DBError(f"El estado '{estado_actual}' no puede ser actualizado.")
+
+            # Actualizar el estado del pedido
+            cursor.execute(
+                'UPDATE Pedidos SET estado = %s WHERE id_pedido = %s',
+                (nuevo_estado, id)
+            )
+            connection.commit()

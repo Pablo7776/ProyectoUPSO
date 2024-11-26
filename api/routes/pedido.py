@@ -21,3 +21,12 @@ def get_all_pedidos():
         return jsonify( pedido ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400
+
+
+@app.route('/actualizarPedido/<int:id>', methods = ['PUT'])
+def update_pedidos(id):
+    try:
+        pedido = Pedido.update_pedidos(id)
+        return jsonify( pedido ), 200
+    except Exception as e:
+        return jsonify( {"message": e.args[0]} ), 400

@@ -249,3 +249,8 @@ class Pedido():
                 (nuevo_estado, id)
             )
             connection.commit()
+
+
+    @classmethod
+    def get_all_historialPedidos(id):
+        pass

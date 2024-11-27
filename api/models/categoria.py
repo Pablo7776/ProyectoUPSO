@@ -10,33 +10,30 @@ class Categoria():
         if data is None or type(data) != dict:
             return False
 
-        # Control: ¿data contiene todas las claves?
+        # Validar si data contiene todas las claves y tipos correctos
         for key in cls.schema:
-            if key not in data:
+            if key not in data or type(data[key]) != cls.schema[key]:
                 return False
 
-            # Control: ¿cada valor es del tipo correcto?
-            if type(data[key]) != cls.schema[key]:
-                return False
-
-        # Aquí no es necesario validar una categoría porque solo tenemos "nombre"
         return True
 
-    # Constructor base (se tiene en cuenta el orden de las columnas en la base de datos!)
+    # Constructor base
     def __init__(self, data):
         self._id = data[0]
         self._nombre = data[1]
+        self._id_user = data[2]
 
     # Conversión a objeto JSON
     def to_json(self):
         return {
             "id": self._id,
-            "nombre": self._nombre
+            "nombre": self._nombre,
+            "id_usuario": self._id_user
         }
 
     @classmethod
-    def create_categoria(cls, data):
-        # Validar la entrada antes de interactuar con la base de datos
+    def create_categoria(cls, data, id_usuario):
+        # Validar los datos del cuerpo (sin incluir id_usuario)
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
 
@@ -44,27 +41,27 @@ class Categoria():
         cursor = connection.cursor()
 
         try:
-            # Control si la categoría ya está registrada
+            # Verificar si la categoría ya está registrada para este usuario
             nombre = data["nombre"]
-            cursor.execute('SELECT * FROM Categorias WHERE nombre = %s', (nombre,))
+            cursor.execute('SELECT * FROM Categorias WHERE nombre = %s AND id_usuario = %s', (nombre, id_usuario))
             row = cursor.fetchone()
 
             if row is not None:
-                raise DBError("Categoría ya registrada")
+                raise DBError("La categoría ya está registrada para este usuario")
 
-            # Insertar en la base de datos
+            # Insertar la categoría con el id_usuario
             cursor.execute(
-                'INSERT INTO Categorias (nombre) VALUES (%s)',
-                (nombre,)  # Debería ser una tupla con un solo valor
+                'INSERT INTO Categorias (nombre, id_usuario) VALUES (%s, %s)',
+                (nombre, id_usuario)
             )
             connection.commit()
 
-            # Obtener el id del último recurso insertado
+            # Obtener el ID del último recurso insertado
             cursor.execute('SELECT LAST_INSERT_ID()')
             row = cursor.fetchone()
-            id_categoria = row[0]  # Asegúrate de usar el nombre correcto para el ID
+            id_categoria = row[0]
 
-            # Recuperar ese recurso desde la tabla para retornar
+            # Recuperar el recurso insertado
             cursor.execute('SELECT * FROM Categorias WHERE id_categoria = %s', (id_categoria,))
             nuevo = cursor.fetchone()
 
@@ -82,11 +79,11 @@ class Categoria():
 
 
     @classmethod   
-    def get_all_categoria(cls):
+    def get_all_categoria(cls, id_usuario):
         #return {"columna1":"valor1"}
         conn=get_db_connection()
         cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Categorias')
+        cursor.execute('SELECT * FROM Categorias WHERE id_usuario = %s', (id_usuario,))
         data=cursor.fetchall()
         cursor.close()
         conn.close()

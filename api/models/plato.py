@@ -35,6 +35,7 @@ class Plato():
         self._imagen = data[4]
         self._id_categoria = data[5]
         self._calificacion_promedio = float(data[6]) if data[6] is not None else None
+        self._id_user = data[7]
 
     # Conversión a objeto JSON
     def to_json(self):
@@ -45,12 +46,13 @@ class Plato():
             "precio": self._precio,
             "imagen": self._imagen,
             "id_categoria": self._id_categoria,
-            "calificacion_promedio": self._calificacion_promedio
+            "calificacion_promedio": self._calificacion_promedio,
+            "id_usuario": self._id_user
         }
 
 
     @classmethod
-    def create_plato(cls, data):
+    def create_plato(cls, data, id_usuario):
         # Validar la entrada antes de interactuar con la base de datos
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
@@ -61,7 +63,7 @@ class Plato():
         try:
             # Controlar si el plato ya está registrado (por nombre)
             nombre = data["nombre"]
-            cursor.execute('SELECT * FROM Platos WHERE nombre = %s', (nombre,))
+            cursor.execute('SELECT * FROM Platos WHERE nombre = %s AND id_usuario = %s', (nombre, id_usuario))
             row = cursor.fetchone()
 
             if row is not None:
@@ -73,13 +75,14 @@ class Plato():
             imagen = data.get("imagen", None)  # Imagen puede ser opcional
             id_categoria = data["id_categoria"]
             calificacion_promedio = data.get("calificacion_promedio", 0)  # Valor por defecto si no se proporciona
+            #id_usuario = data[id_usuario]
 
             cursor.execute(
                 '''
-                INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio) 
-                VALUES (%s, %s, %s, %s, %s, %s)
+                INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio, id_usuario) 
+                VALUES (%s, %s, %s, %s, %s, %s, %s)
                 ''',
-                (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio)
+                (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio, id_usuario)
             )
             connection.commit()
 
@@ -104,11 +107,11 @@ class Plato():
 
 
     @classmethod   
-    def get_all_platos(cls):
+    def get_all_platos(cls, id_usuario):
         #return {"columna1":"valor1"}
         conn=get_db_connection()
         cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Platos')
+        cursor.execute('SELECT * FROM Platos WHERE id_usuario = %s', (id_usuario,))
         data=cursor.fetchall()
         cursor.close()
         conn.close()

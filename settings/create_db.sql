@@ -18,7 +18,9 @@ CREATE TABLE Usuarios (
 
 CREATE TABLE Categorias (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
-    nombre VARCHAR(50) NOT NULL
+    nombre VARCHAR(100) NOT NULL,
+    id_usuario INT, -- Clave foránea que relaciona la categoría con el usuario creador
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario) ON DELETE SET NULL
 );
 
 
@@ -29,10 +31,12 @@ CREATE TABLE Platos (
     precio DECIMAL(10, 2) NOT NULL,
     imagen VARCHAR(255), -- Ruta o URL de la imagen
     id_categoria INT NOT NULL,
+    id_usuario INT NOT NULL, -- Relación con la tabla Usuarios
     calificacion_promedio DECIMAL(3, 2) DEFAULT 0, -- Promedio de las valoraciones
-    FOREIGN KEY (id_categoria) REFERENCES Categorias(id_categoria)
-
+    FOREIGN KEY (id_categoria) REFERENCES Categorias(id_categoria),
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario) -- Relación con Usuarios
 );
+
 
 
 CREATE TABLE Pedidos (

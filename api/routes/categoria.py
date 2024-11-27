@@ -1,25 +1,9 @@
-# from api import app
-# from api.models.categoria import Categoria
-# from flask import jsonify, request
-
-
-
-# @app.route('/nuevaCategoria', methods = ['POST'])
-# def create_categoria():
-#     data = request.get_json()
-#     try:
-#         menu = Categoria.create_categoria(data)
-#         return jsonify( menu) , 201
-#     except Exception as e:
-#         return jsonify( {"message" : e.args[0]}), 400
-
-
 from api import app
 from api.models.categoria import Categoria
 from flask import jsonify, request
 
-@app.route('/nuevaCategoria', methods=['POST'])
-def create_categoria():
+@app.route('/nuevaCategoria/<int:id_usuario>', methods=['POST'])
+def create_categoria(id_usuario):
     data = request.get_json()  # Obtener los datos JSON de la solicitud
 
     # Verificar si los datos son válidos
@@ -28,17 +12,17 @@ def create_categoria():
     
     try:
         # Llamar al método de la clase Categoria para crear la categoría
-        categoria = Categoria.create_categoria(data)
+        categoria = Categoria.create_categoria(data, id_usuario)
         return jsonify(categoria), 201
     except Exception as e:
         return jsonify({"message": e.args[0]}), 400
     
 
 
-@app.route('/mostrarCategorias', methods = ['GET'])
-def get_all_categoria():
+@app.route('/mostrarCategorias/<int:id_usuario>', methods = ['GET'])
+def get_all_categoria(id_usuario):
     try:
-        categorias = Categoria.get_all_categoria()
+        categorias = Categoria.get_all_categoria(id_usuario)
         return jsonify( categorias ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400

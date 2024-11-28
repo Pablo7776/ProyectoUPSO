@@ -318,5 +318,122 @@ class Pedido():
 
 
     @classmethod
-    def get_all_historialPedidos(id):
-        pass
+    def cancel_pedidos(cls, id_pedido, id_usuario):
+        """
+        Cancela un pedido solo si está en estado 'en preparación'.
+        """
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        try:
+            # Verificar si el pedido pertenece al usuario y su estado
+            cursor.execute(
+                '''
+                SELECT estado FROM Pedidos 
+                WHERE id_pedido = %s AND id_usuario = %s
+                ''',
+                (id_pedido, id_usuario)
+            )
+            row = cursor.fetchone()
+
+            if not row:
+                raise DBError("Pedido no encontrado o no pertenece al usuario.")
+
+            estado_actual = row[0]
+
+            # Verificar si el estado es 'en preparación'
+            if estado_actual != 'en preparación':
+                raise DBError("El pedido no puede ser cancelado porque no está en preparación.")
+
+            # Actualizar el estado del pedido a 'cancelado'
+            cursor.execute(
+                '''
+                UPDATE Pedidos
+                SET estado = %s
+                WHERE id_pedido = %s
+                ''',
+                ('cancelado', id_pedido)
+            )
+            connection.commit()
+
+            return {"id_pedido": id_pedido, "estado": "cancelado"}
+
+        except Exception as e:
+            connection.rollback()
+            raise DBError(f"Error al cancelar el pedido: {str(e)}")
+
+        finally:
+            cursor.close()
+            connection.close()
+
+
+
+    @classmethod
+    def get_all_historialPedidos(cls, id_usuario):
+        """
+        Recupera el historial de pedidos de un usuario específico, incluyendo detalles de los platos y cantidades.
+        """
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        try:
+            # Obtener todos los pedidos del usuario
+            cursor.execute(
+                '''
+                SELECT * FROM Pedidos
+                WHERE id_usuario = %s
+                ORDER BY fecha_hora DESC
+                ''',
+                (id_usuario,)
+            )
+            pedidos = cursor.fetchall()
+
+            if not pedidos:
+                raise DBError("No se encontraron pedidos para este usuario.")
+
+            lista_pedidos = []
+
+            for pedido in pedidos:
+                id_pedido = pedido[0]
+
+                # Obtener los detalles de cada pedido
+                cursor.execute(
+                    '''
+                    SELECT p.nombre, dp.cantidad, dp.subtotal 
+                    FROM Detalle_Pedido dp
+                    JOIN Platos p ON dp.id_plato = p.id_plato
+                    WHERE dp.id_pedido = %s
+                    ''',
+                    (id_pedido,)
+                )
+                detalles = cursor.fetchall()
+
+                # Convertir detalles en una lista de diccionarios
+                detalles_lista = [
+                    {
+                        "nombre_plato": plato[0],
+                        "cantidad": plato[1],
+                        "subtotal": float(plato[2])
+                    }
+                    for plato in detalles
+                ]
+
+                # Crear un diccionario del pedido con sus detalles
+                pedido_objeto = {
+                    "id_pedido": pedido[0],
+                    "fecha_hora": pedido[2],
+                    "estado": pedido[3],
+                    "precio_total": float(pedido[4]),
+                    "metodo_pago": pedido[5],
+                    "platos": detalles_lista
+                }
+                lista_pedidos.append(pedido_objeto)
+
+            return lista_pedidos
+
+        except Exception as e:
+            raise DBError(f"Error al recuperar el historial de pedidos: {str(e)}")
+
+        finally:
+            cursor.close()
+            connection.close()

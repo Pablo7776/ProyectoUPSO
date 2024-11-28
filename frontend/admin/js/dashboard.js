@@ -1,4 +1,4 @@
-/*
+
 document.addEventListener("DOMContentLoaded", () => {
     const token = localStorage.getItem("token");
     const id_user = localStorage.getItem('id');
@@ -245,8 +245,9 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarPedidos();
 
 });
-*/
 
+
+/*
 document.addEventListener("DOMContentLoaded", () => {
     const token = localStorage.getItem("token");
 
@@ -411,7 +412,7 @@ document.addEventListener("DOMContentLoaded", () => {
 
     async function cargarMenus() {
         try {
-            const response = await fetch(${apiURL}/platos, {
+            const response = await fetch(`${apiURL}/platos/${id_user}`, {
                 method: "GET",
                 headers: {
                     "Content-Type": "application/json",
@@ -560,3 +561,5 @@ document.addEventListener("DOMContentLoaded", () => {
     cargarMenus();
     cargarPedidos();
 });
+
+*/

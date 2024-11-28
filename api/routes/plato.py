@@ -35,21 +35,22 @@ def get_plato_by_id(id):
         return jsonify( {"message": e.args[0]} ), 400
     
 
-@app.route('/actualizarPlato/<int:id>', methods = ['PUT'])
-def update_plato(id):
+@app.route('/actualizarPlato/<int:id>/<int:id_usuario>', methods=['PUT'])
+def update_plato(id, id_usuario):
     data = request.get_json()
     try:
-        person = Plato.update_plato(id, data)
-        return jsonify( person) , 200
+        # Llamar al método para actualizar el plato con el id y el id_usuario
+        updated_plato = Plato.update_plato(id, data, id_usuario)
+        return jsonify(updated_plato), 200
     except Exception as e:
-        return jsonify( {"message" : e.args[0]}), 400
+        return jsonify({"message": e.args[0]}), 400
     
 
 
-@app.route('/borrarPlato/<int:id>', methods = ['DELETE'])
-def delete_plato(id):
+@app.route('/borrarPlato/<int:id>/<int:id_usuario>', methods=['DELETE'])
+def delete_plato(id, id_usuario):
     try:
-        person = Plato.delete_plato(id)
-        return jsonify( person) , 200
+        deleted_plato = Plato.delete_plato(id, id_usuario)
+        return jsonify(deleted_plato), 200
     except Exception as e:
-        return jsonify( {"message" : e.args[0]}), 400
+        return jsonify({"message": e.args[0]}), 400

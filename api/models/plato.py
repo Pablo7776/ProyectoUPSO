@@ -149,7 +149,7 @@ class Plato():
 
 
     @classmethod
-    def update_plato(cls, id, data):
+    def update_plato(cls, id, data, id_usuario):
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
         
@@ -157,20 +157,26 @@ class Plato():
         cursor = connection.cursor()
 
         try:
-            # Verificar si existe el recurso
-            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s', (id,))
+            # Verificar si el recurso existe y pertenece al usuario
+            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_usuario = %s', (id, id_usuario))
             row = cursor.fetchone()
 
             if row is None:
-                raise DBError("No existe el recurso solicitado")
+                raise DBError("No existe el recurso solicitado o no tienes permisos para modificarlo")
             
-            # Verificar si el nombre del plato ya está registrado (validando que no sea el mismo id)
+            # Verificar si el nombre del plato ya está registrado por otro plato del mismo usuario
             nombre = data["nombre"]
-            cursor.execute('SELECT * FROM Platos WHERE nombre = %s AND id_plato != %s', (nombre, id))
+            cursor.execute(
+                '''
+                SELECT * FROM Platos 
+                WHERE nombre = %s AND id_plato != %s AND id_usuario = %s
+                ''', 
+                (nombre, id, id_usuario)
+            )
             row = cursor.fetchone()
 
             if row is not None:
-                raise DBError("Plato ya registrado con ese nombre")
+                raise DBError("Plato ya registrado con ese nombre por el mismo usuario")
             
             # Actualizar los datos en la base de datos
             descripcion = data["descripcion"]
@@ -181,14 +187,14 @@ class Plato():
                 '''
                 UPDATE Platos 
                 SET nombre = %s, descripcion = %s, precio = %s, imagen = %s, id_categoria = %s 
-                WHERE id_plato = %s
+                WHERE id_plato = %s AND id_usuario = %s
                 ''',
-                (nombre, descripcion, precio, imagen, id_categoria, id)
+                (nombre, descripcion, precio, imagen, id_categoria, id, id_usuario)
             )
             connection.commit()
 
             # Recuperar el recurso actualizado
-            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s', (id,))
+            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_usuario = %s', (id, id_usuario))
             actualizado = cursor.fetchone()
 
         except Exception as e:
@@ -201,17 +207,33 @@ class Plato():
         return Plato(actualizado).to_json()
 
 
-
     @classmethod
-    def delete_plato(cls, id):
+    def delete_plato(cls, id, id_usuario):
         connection = get_db_connection()
         cursor = connection.cursor()
-        cursor.execute('DELETE FROM Platos WHERE id_plato = %s', (id,))
-        connection.commit()
-        rowcount = cursor.rowcount
-        cursor.close()
-        connection.close()
+
+        try:
+            # Verificar si el plato pertenece al usuario
+            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_usuario = %s', (id, id_usuario))
+            row = cursor.fetchone()
+
+            if row is None:
+                raise DBError("El plato no existe o no pertenece al usuario")
+
+            # Borrar el plato
+            cursor.execute('DELETE FROM Platos WHERE id_plato = %s', (id,))
+            connection.commit()
+            rowcount = cursor.rowcount
+
+        except Exception as e:
+            connection.rollback()
+            raise DBError(f"Error al borrar el plato: {str(e)}")
+
+        finally:
+            cursor.close()
+            connection.close()
+
         if rowcount > 0:
             return {"id elemento eliminado": id}
-        
-        raise DBError("No existe el recurso solicitado")
+
+        raise DBError("No se pudo borrar el plato")

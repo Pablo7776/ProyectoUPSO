@@ -1,145 +1,562 @@
-
-
+/*
 document.addEventListener("DOMContentLoaded", () => {
-    // Cargar el token de localStorage
-    const token = localStorage.getItem('token');
-    if (token){
-        const username = localStorage.getItem('username'); 
-        document.getElementById("username").innerHTML = username;
+    const token = localStorage.getItem("token");
+    const id_user = localStorage.getItem('id');
+    const username = localStorage.getItem('username'); // El profe lo pone en el condicional del token!!!
+
+    const messageElement = document.getElementById("message");
+    const menusContainer = document.getElementById("menus-container");
+    const pedidosContainer = document.getElementById("pedidos-container");
+    const form = document.getElementById("menu-form");
+    const categoriaSelect = document.getElementById("categoria");
+    let isEditing = false;
+    let editingMenuId = null;
+
+    if (!token) {
+        window.location.href = "login.html";
+        return;
     }
     else{
-        // Si no existe un token, se redirige a la página de login
-        window.location.href = "login.html";
+        document.getElementById("username").innerHTML = username;
     }
-});
 
-/*
-function getProductsByUser(){
-    const token = localStorage.getItem('token');
-    const id = localStorage.getItem('id');
-    if ((token) && (id)){
-        console.log("Cargando productos");
+    function showMessage(message, isError = false) {
+        messageElement.textContent = message;
+        messageElement.style.color = isError ? "red" : "green";
+    }
 
-        // Elemento para mostrar mensajes al usuario
-        const messageElement = document.getElementById("message");
-        messageElement.classList.remove('error', 'success');
+    let categorias = []; // Variable global para almacenar las categorías
 
-        // Elementos para mostrar una animación de carga sobre el botón del formulario
-        const submitBtn = document.getElementById('load-products-btn');
-        const spinner = document.getElementById('loading-spinner');
-
-        // Mostrar un mensaje de carga
-        messageElement.innerHTML = "Cargando sus productos...";
-        // Mostrar el spinner y desactivar el botón mientras se procesa la solicitud
-        spinner.style.display = 'inline-block';
-        submitBtn.disabled = true;
-
-        // Configuración de la solicitud
-        const requestOptions = {
-            method: 'GET',
-            headers: {
-                "Content-Type": "application/json",
-                "x-access-token": token
-            }
-        };
-
-        // Realizar la solicitud de creación de usuario
-        //fetch(`${apiURL}/user/${id}/product`, requestOptions)
-        fetch(`${apiURL}/menus`, requestOptions)
-            .then(response => handleResponse(response))
-            .then(response => {
-                // Productos cargados correctamente
-                console.log(response)
-                messageElement.innerHTML = "Productos cargados correctamente";
-                messageElement.classList.add('success');            
-            })
-            .catch(error => {
-                // Hubo algún error, ya sea en respueta de la API o error de conexión
-                if (error.message === "Failed to fetch") {
-                    messageElement.innerHTML = "No se pudo conectar con el servidor. Verifique su conexión o intente más tarde.";
-                } else {
-                    messageElement.innerHTML = error.message || "Error al cargar los productos";
-                }
-                messageElement.classList.add('error');
-                messageElement.classList.add('error');
-            })
-            .finally(() => {
-                // Ocultar el spinner y activar el botón nuevamente
-                spinner.style.display = 'none';
-                submitBtn.disabled = false;
+    async function cargarCategorias() {
+        try {
+            const response = await fetch(`${apiURL}/mostrarCategorias/${id_user}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
             });
+
+            if (!response.ok) throw new Error("Error al obtener las categorías");
+
+            categorias = await response.json();
+            categoriaSelect.innerHTML = '<option value="">Seleccione una categoría</option>';
+            categorias.forEach((categoria) => {
+                const option = document.createElement("option");
+                option.value = categoria.id;
+                option.textContent = categoria.nombre;
+                categoriaSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al cargar las categorías.", true);
         }
-}
-        */
-
-function getProductsByUser() {
-    const token = localStorage.getItem('token');
-    const id = localStorage.getItem('id');
-    if (token && id) {
-        console.log("Cargando menús");
-
-        const messageElement = document.getElementById("message");
-        const submitBtn = document.getElementById('load-products-btn');
-        const spinner = document.getElementById('loading-spinner');
-        const menusContainer = document.getElementById('menus-container');
-
-        messageElement.classList.remove('error', 'success');
-        messageElement.innerHTML = "Cargando menús...";
-        spinner.style.display = 'inline-block';
-        submitBtn.disabled = true;
-
-        const requestOptions = {
-            method: 'GET',
-            headers: {
-                "Content-Type": "application/json",
-                "x-access-token": token
-            }
-        };
-
-        fetch(`${apiURL}/menus`, requestOptions)
-            .then(response => handleResponse(response))
-            .then(menus => {
-                // Menús cargados correctamente
-                messageElement.innerHTML = "Menús cargados correctamente";
-                messageElement.classList.add('success');
-
-                // Limpia el contenedor antes de agregar los menús
-                menusContainer.innerHTML = '';
-
-                // Renderiza los menús
-                menus.forEach(menu => {
-                    const menuItem = document.createElement('div');
-                    menuItem.classList.add('menu-item');
-                    menuItem.innerHTML = `
-                        <h3>${menu.plato}</h3>
-                        <p><strong>ID:</strong> ${menu.id}</p>
-                        <p>${menu.descripcion}</p>
-                    `;
-                    menusContainer.appendChild(menuItem);
-                });
-            })
-            .catch(error => {
-                // Manejo de errores
-                if (error.message === "Failed to fetch") {
-                    messageElement.innerHTML = "No se pudo conectar con el servidor. Verifique su conexión o intente más tarde.";
-                } else {
-                    messageElement.innerHTML = error.message || "Error al cargar los menús";
-                }
-                messageElement.classList.add('error');
-            })
-            .finally(() => {
-                spinner.style.display = 'none';
-                submitBtn.disabled = false;
-            });
     }
-}
+
+    async function cargarMenus() {
+        try {
+            const response = await fetch(`${apiURL}/platos/${id_user}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+            });
+
+            if (!response.ok) throw new Error("Error al obtener los menús");
+
+            const menus = await response.json();
+            
+            // Debug: Ver la estructura de los datos
+            console.log("Datos recibidos de la API:", menus);
+            
+            // Limpiar el contenedor antes de agregar nuevos elementos
+            menusContainer.innerHTML = '';
+            
+            // Crear el encabezado de la tabla
+            const headerRow = document.createElement("div");
+            headerRow.classList.add("header-row");
+            headerRow.innerHTML = ` 
+                <div class="id">ID</div>
+                <div class="plato">Nombre</div>
+                <div class="descripcion">Descripción</div>
+                <div class="precio">Precio</div>
+                <div class="categoria">Categoría</div>
+                <div class="calificacion">Calificación</div>
+                <div class="acciones">Acciones</div>
+            `;
+            menusContainer.appendChild(headerRow);
+
+            // Agregar cada menú
+            menus.forEach((menu) => {
+                const menuItem = document.createElement("div");
+                menuItem.classList.add("menu-item");
+                menuItem.setAttribute('data-id', menu.id || menu.id_plato);
+                
+                // Buscar el nombre de la categoría
+                const categoriaNombre = obtenerNombreCategoria(menu.id_categoria);
+                
+                menuItem.innerHTML = `
+                    <div class="id">${menu.id || menu.id_plato || 'N/A'}</div>
+                    <div class="plato">${menu.nombre}</div>
+                    <div class="descripcion">${menu.descripcion}</div>
+                    <div class="precio">$${menu.precio.toFixed(2)}</div>
+                    <div class="categoria">${categoriaNombre}</div>
+                    <div class="calificacion">${menu.calificacion_promedio || 'N/A'}</div>
+                    <div class="acciones">
+                        <button class="btn-modificar" data-id="${menu.id || menu.id_plato}">Modificar</button>
+                        <button class="btn-eliminar" data-id="${menu.id || menu.id_plato}">Eliminar</button>
+                    </div>
+                `;
+                menusContainer.appendChild(menuItem);
+            });
+            
+            // Función para obtener el nombre de la categoría
+            function obtenerNombreCategoria(idCategoria) {
+                const categoriaEncontrada = categorias.find(cat => cat.id === idCategoria);
+                return categoriaEncontrada ? categoriaEncontrada.nombre : 'Sin categoría';
+            }
+            showMessage("Menús cargados correctamente.");
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al cargar los menús.", true);
+        }
+    }
+
+    // Función para obtener el nombre de usuario
+    async function obtenerNombreUsuario(idUsuario) {
+        try {
+            const response = await fetch(`${apiURL}/usuario/${idUsuario}`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+            });
+
+            if (!response.ok) throw new Error("Error al obtener el nombre del usuario");
+
+            const usuario = await response.json();
+            return usuario.nombre;
+        } catch (error) {
+            console.error(error);
+            return "Usuario desconocido";
+        }
+    }
+
+    // Función para cargar los pedidos
+    async function cargarPedidos() {
+        try {
+            const response = await fetch(`${apiURL}/pedidos`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+            });
+
+            if (!response.ok) throw new Error("Error al obtener los pedidos");
+
+            const pedidos = await response.json();
+            
+            // Limpiar contenedor
+            while (pedidosContainer.children.length > 1) {
+                pedidosContainer.removeChild(pedidosContainer.lastChild);
+            }
+
+            for (const pedido of pedidos) {
+                const nombreCliente = await obtenerNombreUsuario(pedido.id_usuario);
+                const platos = pedido.platos.map(p => `${p.nombre} (${p.cantidad})`).join(", ");
+                
+                const pedidoItem = document.createElement("div");
+                pedidoItem.classList.add("pedido-item");
+                pedidoItem.setAttribute('data-id', pedido.id);
+                
+                let botonAccion = "";
+                switch (pedido.estado) {
+                    case "pendiente":
+                        botonAccion = `<button class="btn-preparar" data-id="${pedido.id}">Preparar</button>`;
+                        break;
+                    case "en preparación":
+                        botonAccion = `<button class="btn-enviar" data-id="${pedido.id}">Enviar</button>`;
+                        break;
+                    default:
+                        botonAccion = `<button class="btn-detalles" data-id="${pedido.id}">Detalles</button>`;
+                }
+
+                pedidoItem.innerHTML = `
+                    <div class="id">${pedido.id}</div>
+                    <div class="cliente">${nombreCliente}</div>
+                    <div class="platos">${platos}</div>
+                    <div class="estado">${pedido.estado}</div>
+                    <div class="total">$${pedido.precio_total.toFixed(2)}</div>
+                    <div class="acciones">
+                        <button class="btn-detalles" data-id="${pedido.id}">Detalles</button>
+                        ${botonAccion}
+                    </div>
+                `;
+                
+                pedidosContainer.appendChild(pedidoItem);
+            }
+
+            // Agregar event listeners para los botones de acción
+            pedidosContainer.addEventListener("click", async (e) => {
+                const target = e.target;
+                const id = target.dataset.id;
+
+                if (target.classList.contains("btn-preparar")) {
+                    await actualizarEstadoPedido(id, "en preparación");
+                } else if (target.classList.contains("btn-enviar")) {
+                    await actualizarEstadoPedido(id, "enviado");
+                }
+            });
+
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al cargar los pedidos.", true);
+        }
+    }
+
+    // Función para actualizar el estado del pedido
+    async function actualizarEstadoPedido(idPedido, nuevoEstado) {
+        try {
+            const response = await fetch(`${apiURL}/actualizarPedido/${idPedido}`, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+                body: JSON.stringify({ estado: nuevoEstado })
+            });
+
+            if (!response.ok) throw new Error("Error al actualizar el estado del pedido");
+
+            showMessage(`Pedido ${idPedido} actualizado a ${nuevoEstado}.`);
+            cargarPedidos();
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al actualizar el pedido.", true);
+        }
+    }
+
+    // Llamar a cargarMenus() y cargarPedidos() al cargar la página
+    cargarCategorias();
+    cargarMenus();
+    cargarPedidos();
+
+});
+*/
+
+document.addEventListener("DOMContentLoaded", () => {
+    const token = localStorage.getItem("token");
+
+    const messageElement = document.getElementById("message");
+    const menusContainer = document.getElementById("menus-container");
+    const pedidosContainer = document.getElementById("pedidos-container");
+    const form = document.getElementById("menu-form");
+    const categoriaSelect = document.getElementById("categoria");
+    let isEditing = false;
+    let editingMenuId = null;
+
+    if (!token) {
+        window.location.href = "login.html";
+        return;
+    }
+
+    function showMessage(message, isError = false) {
+        messageElement.textContent = message;
+        messageElement.style.color = isError ? "red" : "green";
+    }
+
+    let categorias = []; // Variable global para almacenar las categorías
+
+    async function cargarCategorias() {
+        try {
+            const response = await fetch(${apiURL}/mostrarCategorias, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+            });
+
+            if (!response.ok) throw new Error("Error al obtener las categorías");
+
+            categorias = await response.json();
+            categoriaSelect.innerHTML = '<option value="">Seleccione una categoría</option>';
+            categorias.forEach((categoria) => {
+                const option = document.createElement("option");
+                option.value = categoria.id;
+                option.textContent = categoria.nombre;
+                categoriaSelect.appendChild(option);
+            });
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al cargar las categorías.", true);
+        }
+    }
 
 
+    async function cargarPedidos() {
+        try {
+            const response = await fetch(${apiURL}/pedidos, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+            });
+    
+            if (!response.ok) throw new Error("Error al obtener los pedidos");
+    
+            const pedidos = await response.json();
+            
+            // Limpiar contenedor
+            while (pedidosContainer.children.length > 1) {
+                pedidosContainer.removeChild(pedidosContainer.lastChild);
+            }
+    
+            for (const pedido of pedidos) {
+                // Usar directamente nombre_usuario en lugar de obtenerNombreUsuario
+                const nombreCliente = pedido.nombre_usuario;
+                
+                // Resto del código permanece igual...
+                const platos = pedido.platos.map(p => ${p.nombre} (x${p.cantidad})).join(", ");
+                
+                const fechaFormateada = new Date(pedido.fecha_hora).toLocaleString('es-ES', {
+                    year: 'numeric',
+                    month: '2-digit',
+                    day: '2-digit',
+                    hour: '2-digit',                    minute: '2-digit'
+                });
 
-function redirectToMenusPage() {
-    window.location.href = "menus.html";
-}
+                const pedidoItem = document.createElement("div");
+                pedidoItem.classList.add("pedido-item");
+                pedidoItem.setAttribute('data-id', pedido.id);
+                
+                // Determinar el botón de acción según el estado
+                let botonAccion = "";
+                switch (pedido.estado) {
+                    case "pendiente":
+                        botonAccion = <button class="btn-preparar" data-id="${pedido.id}">Preparar</button>;
+                        break;
+                    case "en preparación":
+                        botonAccion = <button class="btn-enviar" data-id="${pedido.id}">Enviar</button>;
+                        break;
+                    case "enviado":
+                        botonAccion = <button class="btn-entregar" data-id="${pedido.id}">Entregar</button>;
+                        break;
+                    case "entregado":
+                        botonAccion = <span class="estado-final">Completado</span>;
+                        break;
+                }
 
-function redirigirCArgarMenu() {
-    window.location.href = "cargarMenu.html";
-}
+                pedidoItem.innerHTML = `
+                    <div class="id">${pedido.id}</div>
+                    <div class="cliente">${nombreCliente}</div>
+                    <div class="platos">${platos}</div>
+                    <div class="estado">${pedido.estado}</div>
+                    <div class="fecha">${fechaFormateada}</div>
+                    <div class="metodo-pago">${pedido.metodo_pago}</div>
+                    <div class="total">$${pedido.precio_total.toFixed(2)}</div>
+                    <div class="acciones">
+                        <button class="btn-detalles" data-id="${pedido.id}">Detalles</button>
+                        ${botonAccion}
+                    </div>
+                `;
+                
+                pedidosContainer.appendChild(pedidoItem);
+            }
+
+            // Event listener para los botones de acción
+            pedidosContainer.addEventListener("click", async (e) => {
+                const target = e.target;
+                const id = target.dataset.id;
+
+                if (target.classList.contains("btn-preparar")) {
+                    await actualizarEstadoPedido(id, "en preparación");
+                } else if (target.classList.contains("btn-enviar")) {
+                    await actualizarEstadoPedido(id, "enviado");
+                } else if (target.classList.contains("btn-entregar")) {
+                    await actualizarEstadoPedido(id, "entregado");
+                }
+            });
+
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al cargar los pedidos.", true);
+        }
+    }
+
+    async function actualizarEstadoPedido(idPedido, nuevoEstado) {
+        try {
+            const response = await fetch(${apiURL}/actualizarPedido/${idPedido}, {
+                method: "PATCH",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+                body: JSON.stringify({ estado: nuevoEstado })
+            });
+
+            if (!response.ok) throw new Error("Error al actualizar el estado del pedido");
+
+            showMessage(Pedido ${idPedido} actualizado a ${nuevoEstado}.);
+            cargarPedidos();
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al actualizar el pedido.", true);
+        }
+    }
+
+    async function cargarMenus() {
+        try {
+            const response = await fetch(${apiURL}/platos, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+            });
+
+            if (!response.ok) throw new Error("Error al obtener los menús");
+
+            const menus = await response.json();
+            
+            // Limpiar el contenedor antes de agregar nuevos elementos
+            menusContainer.innerHTML = '';
+            
+            // Crear el encabezado de la tabla
+            const headerRow = document.createElement("div");
+            headerRow.classList.add("header-row");
+            headerRow.innerHTML = `
+                <div class="id">ID</div>
+                <div class="plato">Nombre</div>
+                <div class="descripcion">Descripción</div>
+                <div class="precio">Precio</div>
+                <div class="categoria">Categoría</div>
+                <div class="calificacion">Calificación</div>
+                <div class="acciones">Acciones</div>
+            `;
+            menusContainer.appendChild(headerRow);
+
+            // Función para obtener el nombre de la categoría
+            function obtenerNombreCategoria(idCategoria) {
+                const categoriaEncontrada = categorias.find(cat => cat.id === idCategoria);
+                return categoriaEncontrada ? categoriaEncontrada.nombre : 'Sin categoría';
+            }
+
+            // Agregar cada menú
+            menus.forEach((menu) => {
+                const menuItem = document.createElement("div");
+                menuItem.classList.add("menu-item");
+                menuItem.setAttribute('data-id', menu.id || menu.id_plato);
+                
+                // Buscar el nombre de la categoría
+                const categoriaNombre = obtenerNombreCategoria(menu.id_categoria);
+                
+                menuItem.innerHTML = `
+                    <div class="id">${menu.id || menu.id_plato || 'N/A'}</div>
+                    <div class="plato">${menu.nombre}</div>
+                    <div class="descripcion">${menu.descripcion}</div>
+                    <div class="precio">$${menu.precio.toFixed(2)}</div>
+                    <div class="categoria">${categoriaNombre}</div>
+                    <div class="calificacion">${menu.calificacion_promedio || 'N/A'}</div>
+                    <div class="acciones">
+                        <button class="btn-modificar" data-id="${menu.id || menu.id_plato}">Modificar</button>
+                        <button class="btn-eliminar" data-id="${menu.id || menu.id_plato}">Eliminar</button>
+                    </div>
+                `;
+                menusContainer.appendChild(menuItem);
+            });
+            
+            showMessage("Menús cargados correctamente.");
+        } catch (error) {
+            console.error(error);
+            showMessage("Error al cargar los menús.", true);
+        }
+    }
+
+    form.addEventListener("submit", async (e) => {
+        e.preventDefault();
+        
+        const nombre = form.nombre.value.trim();
+        const descripcion = form.descripcion.value.trim();
+        const precio = parseFloat(form.precio.value);
+        const categoriaId = form.categoria.value;
+        const calificacion = parseFloat(form.calificacion.value);
+    
+        if (!nombre || !descripcion || isNaN(precio) || !categoriaId || isNaN(calificacion)) {
+            showMessage("Por favor, complete todos los campos correctamente.", true);
+            return;
+        }
+    
+        const data = {
+            nombre: nombre,
+            descripcion: descripcion,
+            precio: precio,
+            imagen: "",
+            id_categoria: parseInt(categoriaId),
+            calificacion_promedio: calificacion
+        };
+    
+        try {
+            const response = await fetch(${apiURL}/nuevoPlato, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "x-access-token": token,
+                },
+                body: JSON.stringify(data)
+            });
+    
+            if (!response.ok) {
+                const errorData = await response.json();
+                throw new Error(errorData.message || "Error al crear el plato");
+            }
+    
+            const nuevoPlato = await response.json();
+            
+            showMessage("Plato creado correctamente.");
+            
+            form.reset();
+            
+            cargarMenus();
+        } catch (error) {
+            console.error(error);
+            showMessage(error.message, true);
+        }
+    });
+    
+    menusContainer.addEventListener("click", async (e) => {
+        const target = e.target;
+        const id = target.dataset.id;
+    
+        if (target.classList.contains("btn-eliminar")) {
+            if (!confirm("¿Estás seguro de eliminar este menú?")) return;
+    
+            try {
+                const response = await fetch(${apiURL}/borrarPlato/${id}, {
+                    method: "DELETE",
+                    headers: {
+                        "Content-Type": "application/json",
+                        "x-access-token": token,
+                    },
+                });
+    
+                if (!response.ok) throw new Error("Error al eliminar el menú");
+    
+                showMessage("Menú eliminado correctamente.");
+                cargarMenus();
+            } catch (error) {
+                console.error(error);
+                showMessage("Error al eliminar el menú.", true);
+            }
+        }
+    });
+
+    // Inicialización
+    cargarCategorias();
+    cargarMenus();
+    cargarPedidos();
+});

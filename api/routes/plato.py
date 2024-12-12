@@ -5,7 +5,7 @@ from api.utils.security import token_required
 
 
 
-@app.route('/nuevoPlato/<int:id_usuario>', methods = ['POST'])
+@app.route('/nuevoPlato/<int:id_administrador>', methods = ['POST'])
 def create_plato(id_usuario):
     data = request.get_json()
     try:

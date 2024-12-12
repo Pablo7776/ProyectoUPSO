@@ -34,11 +34,17 @@ class Plato():
         self._precio = float(data[3])  # Convertimos a float explícitamente
         self._imagen = data[4]
         self._id_categoria = data[5]
-        self._calificacion_promedio = float(data[6]) if data[6] is not None else None
-        self._id_user = data[7]
+        self._suma_calificaciones = float(data[6]) if data[6] is not None else 0
+        self._cantidad_de_votantes = int(data[7]) if data[7] is not None else 0
+        self._id_admin = data[8]
 
     # Conversión a objeto JSON
     def to_json(self):
+        promedio = (
+            self._suma_calificaciones / self._cantidad_de_votantes
+            if self._cantidad_de_votantes > 0
+            else None
+        )
         return {
             "id": self._id,
             "nombre": self._nombre,
@@ -46,13 +52,12 @@ class Plato():
             "precio": self._precio,
             "imagen": self._imagen,
             "id_categoria": self._id_categoria,
-            "calificacion_promedio": self._calificacion_promedio,
-            "id_usuario": self._id_user
+            "calificacion_promedio": promedio,
+            "id_administrador": self._id_admin
         }
 
-
     @classmethod
-    def create_plato(cls, data, id_usuario):
+    def create_plato(cls, data, id_administrador):
         # Validar la entrada antes de interactuar con la base de datos
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
@@ -63,7 +68,7 @@ class Plato():
         try:
             # Controlar si el plato ya está registrado (por nombre)
             nombre = data["nombre"]
-            cursor.execute('SELECT * FROM Platos WHERE nombre = %s AND id_usuario = %s', (nombre, id_usuario))
+            cursor.execute('SELECT * FROM Platos WHERE nombre = %s AND id_administrador = %s', (nombre, id_administrador))
             row = cursor.fetchone()
 
             if row is not None:
@@ -74,15 +79,13 @@ class Plato():
             precio = data["precio"]
             imagen = data.get("imagen", None)  # Imagen puede ser opcional
             id_categoria = data["id_categoria"]
-            calificacion_promedio = data.get("calificacion_promedio", 0)  # Valor por defecto si no se proporciona
-            #id_usuario = data[id_usuario]
 
             cursor.execute(
                 '''
-                INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio, id_usuario) 
-                VALUES (%s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, suma_calificaciones, cantidad_de_votantes, id_administrador) 
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
                 ''',
-                (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio, id_usuario)
+                (nombre, descripcion, precio, imagen, id_categoria, 0, 0, id_administrador)
             )
             connection.commit()
 

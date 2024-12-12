@@ -2,8 +2,8 @@ from api import app
 from api.models.categoria import Categoria
 from flask import jsonify, request
 
-@app.route('/nuevaCategoria/<int:id_usuario>', methods=['POST'])
-def create_categoria(id_usuario):
+@app.route('/nuevaCategoria/<int:id_administrador>', methods=['POST'])
+def create_categoria(id_administrador):
     data = request.get_json()  # Obtener los datos JSON de la solicitud
 
     # Verificar si los datos son válidos
@@ -12,47 +12,47 @@ def create_categoria(id_usuario):
     
     try:
         # Llamar al método de la clase Categoria para crear la categoría
-        categoria = Categoria.create_categoria(data, id_usuario)
+        categoria = Categoria.create_categoria(data, id_administrador)
         return jsonify(categoria), 201
     except Exception as e:
         return jsonify({"message": e.args[0]}), 400
     
 
 
-@app.route('/mostrarCategorias/<int:id_usuario>', methods = ['GET'])
-def get_all_categoria(id_usuario):
+@app.route('/mostrarCategorias/<int:id_administrador>', methods = ['GET'])
+def get_all_categoria(id_administrador):
     try:
-        categorias = Categoria.get_all_categoria(id_usuario)
+        categorias = Categoria.get_all_categoria(id_administrador)
         return jsonify( categorias ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400
     
 
 
-@app.route('/categoriaId/<int:id>', methods = ['GET'])
-def get_categoria_by_id(id):
+@app.route('/categoriaId/<int:id>/<int:id_administrador>', methods = ['GET'])
+def get_categoria_by_id(id, id_administrador):
     try:
-        categoria = Categoria.get_categoria_by_id(id)
+        categoria = Categoria.get_categoria_by_id(id, id_administrador)
         return jsonify( categoria ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400
 
 
-@app.route('/actualizarCategoria/<int:id>', methods = ['PUT'])
-def update_categoria(id):
+@app.route('/actualizarCategoria/<int:id>/<int:id_administrador>', methods = ['PUT'])
+def update_categoria(id, id_administrador):
     data = request.get_json()
     try:
-        categoria = Categoria.update_categoria(id, data)
+        categoria = Categoria.update_categoria(id, id_administrador, data)
         return jsonify( categoria) , 200
     except Exception as e:
         return jsonify( {"message" : e.args[0]}), 400
     
 
 
-@app.route('/borrarCategoria/<int:id>', methods = ['DELETE'])
-def delete_categoria(id):
+@app.route('/borrarCategoria/<int:id>/<int:id_administrador>', methods = ['DELETE'])
+def delete_categoria(id, id_administrador):
     try:
-        person = Categoria.delete_categoria(id)
+        person = Categoria.delete_categoria(id, id_administrador)
         return jsonify( person) , 200
     except Exception as e:
         return jsonify( {"message" : e.args[0]}), 400

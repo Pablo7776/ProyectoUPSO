@@ -1,8 +1,9 @@
 from api.db.db_config import get_db_connection, DBError
 
-class Categoria():
+class Categoria:
     schema = {
-        "nombre": str
+        "nombre": str,
+        "activo": bool  # Nuevo campo agregado al esquema
     }
 
     @classmethod
@@ -21,19 +22,21 @@ class Categoria():
     def __init__(self, data):
         self._id = data[0]
         self._nombre = data[1]
-        self._id_user = data[2]
+        self._id_admin = data[2]
+        self._activo = bool(data[3])  # Convertir a booleano explícitamente
 
     # Conversión a objeto JSON
     def to_json(self):
         return {
             "id": self._id,
             "nombre": self._nombre,
-            "id_usuario": self._id_user
+            "id_administrador": self._id_admin,
+            "activo": self._activo
         }
 
     @classmethod
-    def create_categoria(cls, data, id_usuario):
-        # Validar los datos del cuerpo (sin incluir id_usuario)
+    def create_categoria(cls, data, id_administrador):
+        # Validar los datos del cuerpo (sin incluir id_administrador)
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
 
@@ -43,16 +46,21 @@ class Categoria():
         try:
             # Verificar si la categoría ya está registrada para este usuario
             nombre = data["nombre"]
-            cursor.execute('SELECT * FROM Categorias WHERE nombre = %s AND id_usuario = %s', (nombre, id_usuario))
+            activo = data.get("activo", True)  # Por defecto, activo es True
+
+            cursor.execute(
+                'SELECT * FROM Categorias WHERE nombre = %s AND id_administrador = %s',
+                (nombre, id_administrador)
+            )
             row = cursor.fetchone()
 
             if row is not None:
                 raise DBError("La categoría ya está registrada para este usuario")
 
-            # Insertar la categoría con el id_usuario
+            # Insertar la categoría con el id_usuario y el campo activo
             cursor.execute(
-                'INSERT INTO Categorias (nombre, id_usuario) VALUES (%s, %s)',
-                (nombre, id_usuario)
+                'INSERT INTO Categorias (nombre, id_administrador, activo) VALUES (%s, %s, %s)',
+                (nombre, id_administrador, activo)
             )
             connection.commit()
 
@@ -78,12 +86,13 @@ class Categoria():
 
 
 
+
     @classmethod   
-    def get_all_categoria(cls, id_usuario):
+    def get_all_categoria(cls, id_administrador):
         #return {"columna1":"valor1"}
         conn=get_db_connection()
         cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Categorias WHERE id_usuario = %s', (id_usuario,))
+        cursor.execute('SELECT * FROM Categorias WHERE id_administrador = %s', (id_administrador,))
         data=cursor.fetchall()
         cursor.close()
         conn.close()
@@ -101,11 +110,11 @@ class Categoria():
 
 
     @classmethod   
-    def get_categoria_by_id(cls, id):
+    def get_categoria_by_id(cls, id, id_administrador):
         #return {"columna1":"valor1"}
         conn=get_db_connection()
         cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Categorias WHERE id_categoria = {0}'.format(id))
+        cursor.execute("SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s",(id, id_administrador))
         data=cursor.fetchall()
         cursor.close()
         conn.close()
@@ -119,7 +128,7 @@ class Categoria():
 
 
     @classmethod
-    def update_categoria(cls, id, data):
+    def update_categoria(cls, id, id_administrador, data):
         # Validar la entrada
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
@@ -134,7 +143,7 @@ class Categoria():
 
             # Verificar si la categoría existe y no pertenece al mismo ID
             cursor.execute(
-                'SELECT * FROM Categorias WHERE id_categoria = %s', (id,)
+                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s', (id, id_administrador)
             )
             row = cursor.fetchone()
 
@@ -143,7 +152,7 @@ class Categoria():
 
             # Verificar si el nombre ya está registrado por otra categoría
             cursor.execute(
-                'SELECT * FROM Categorias WHERE nombre = %s AND id_categoria != %s', (nombre, id)
+                'SELECT * FROM Categorias WHERE nombre = %s AND id_categoria != %s AND id_administrador = %s', (nombre, id, id_administrador)
             )
             row = cursor.fetchone()
 
@@ -152,14 +161,14 @@ class Categoria():
 
             # Actualizar los datos en la tabla
             cursor.execute(
-                'UPDATE Categorias SET nombre = %s WHERE id_categoria = %s',
-                (nombre, id)
+                'UPDATE Categorias SET nombre = %s WHERE id_categoria = %s AND id_administrador = %s',
+                (nombre, id, id_administrador)
             )
             connection.commit()
 
             # Recuperar la categoría actualizada
             cursor.execute(
-                'SELECT * FROM Categorias WHERE id_categoria = %s', (id,)
+                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s', (id, id_administrador)
             )
             actualizado = cursor.fetchone()
 
@@ -180,10 +189,10 @@ class Categoria():
     
 
     @classmethod
-    def delete_categoria(cls, id):
+    def delete_categoria(cls, id, id_administrador):
         connection = get_db_connection()
         cursor = connection.cursor()
-        cursor.execute('DELETE FROM Categorias WHERE id_categoria = %s', (id,))
+        cursor.execute('DELETE FROM Categorias WHERE id_categoria = %s AND id_administrador = %s', (id, id_administrador,))
         connection.commit()
         rowcount = cursor.rowcount
         cursor.close()

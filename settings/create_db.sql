@@ -7,20 +7,38 @@ COLLATE utf8mb4_unicode_ci;
 USE proyectoPedidosDeComidas;
 
 
+CREATE TABLE Administradores (
+    id_administrador INT PRIMARY KEY AUTO_INCREMENT,
+    nombre_del_comercio VARCHAR(255) NOT NULL,
+    imagen VARCHAR(255),
+    descripcion TEXT,
+    direccion VARCHAR(100) NOT NULL,
+    nombre VARCHAR(100) NOT NULL,
+    email VARCHAR(100) UNIQUE NOT NULL,
+    contrasena VARCHAR(255) NOT NULL,
+    suma_calificaciones DECIMAL(10, 2) DEFAULT 0,
+    cantidad_de_votantes INT DEFAULT 0,
+    activo BOOLEAN DEFAULT 1 -- Campo para borrado lógico
+);
+
+
+
 CREATE TABLE Usuarios (
     id_usuario INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
     email VARCHAR(100) UNIQUE NOT NULL,
+    direccion VARCHAR(100) NOT NULL,
     contrasena VARCHAR(255) NOT NULL,
-    rol ENUM('usuario', 'administrador') DEFAULT 'usuario' NOT NULL -- Define si es cliente o admin
+    activo BOOLEAN DEFAULT 1 -- Campo para borrado lógico
 
 );
 
 CREATE TABLE Categorias (
     id_categoria INT AUTO_INCREMENT PRIMARY KEY,
     nombre VARCHAR(100) NOT NULL,
-    id_usuario INT, -- Clave foránea que relaciona la categoría con el usuario creador
-    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario) ON DELETE SET NULL
+    id_administrador INT, -- Clave foránea que relaciona la categoría con el usuario creador
+    activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
+    FOREIGN KEY (id_administrador) REFERENCES Administradores(id_administrador) ON DELETE SET NULL
 );
 
 
@@ -31,11 +49,14 @@ CREATE TABLE Platos (
     precio DECIMAL(10, 2) NOT NULL,
     imagen VARCHAR(255), -- Ruta o URL de la imagen
     id_categoria INT NOT NULL,
-    id_usuario INT NOT NULL, -- Relación con la tabla Usuarios
-    calificacion_promedio DECIMAL(3, 2) DEFAULT 0, -- Promedio de las valoraciones
+    id_administrador INT NOT NULL, -- Relación con la tabla Administradores
+    suma_calificaciones DECIMAL(10, 2) DEFAULT 0, -- Total acumulado de las valoraciones
+    cantidad_de_votantes INT DEFAULT 0, -- Número de votantes
+    activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
     FOREIGN KEY (id_categoria) REFERENCES Categorias(id_categoria),
-    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario) -- Relación con Usuarios
+    FOREIGN KEY (id_administrador) REFERENCES Administradores(id_administrador)
 );
+
 
 
 
@@ -46,6 +67,7 @@ CREATE TABLE Pedidos (
     estado ENUM('pendiente', 'en preparación', 'enviado', 'entregado', 'cancelado') DEFAULT 'pendiente',
     precio_total DECIMAL(10, 2) NOT NULL,
     metodo_pago ENUM('tarjeta', 'efectivo', 'otro') NOT NULL,
+    activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
     FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario)
 );
 
@@ -69,6 +91,20 @@ CREATE TABLE Comentarios (
     comentario TEXT,
     calificacion INT CHECK (calificacion BETWEEN 1 AND 5), -- Escala de 1 a 5
     fecha_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+    activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
     FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario),
     FOREIGN KEY (id_plato) REFERENCES Platos(id_plato)
+);
+
+-- EXTRA PARA CORREGIR
+CREATE TABLE Calificaciones (
+    id_calificacion INT PRIMARY KEY AUTO_INCREMENT,
+    id_usuario INT NOT NULL,
+    id_administrador INT NOT NULL,
+    calificacion DECIMAL(3, 2) NOT NULL,
+    fecha DATETIME DEFAULT CURRENT_TIMESTAMP,
+    activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
+    UNIQUE (id_usuario, id_administrador), -- Evita calificaciones duplicadas
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario) ON DELETE CASCADE,
+    FOREIGN KEY (id_administrador) REFERENCES Administradores(id_administrador) ON DELETE CASCADE
 );

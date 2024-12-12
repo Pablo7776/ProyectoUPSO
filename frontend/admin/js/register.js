@@ -6,6 +6,11 @@ function AdministradorRegister() {
     const nombre = document.getElementById('username').value.trim();
     const email = document.getElementById('email').value.trim();
     const contrasena = document.getElementById('password').value.trim();
+    const nombre_del_comercio = document.getElementById('comercioname').value.trim();
+    const direccion = document.getElementById('descripcion').value.trim();
+    const imagen = document.getElementById('imagen').value.trim();
+    const descripcion = document.getElementById('descripcion').value.trim();
+    
 
     // Elemento para mostrar mensajes al usuario
     const messageElement = document.getElementById("message");
@@ -16,7 +21,7 @@ function AdministradorRegister() {
     const spinner = document.getElementById('loading-spinner');
 
     // Validación de campos
-    if (!nombre || !email || !contrasena) {
+    if (!nombre || !email || !contrasena || !nombre_del_comercio) {
         messageElement.innerHTML = "Por favor, complete todos los campos.";
         messageElement.classList.add('error');
         return;
@@ -41,11 +46,11 @@ function AdministradorRegister() {
         headers: {
             "Content-Type": "application/json"
         },
-        body: JSON.stringify({ nombre, email, contrasena, rol: 'administrador' }) // Se incluye el rol para registrar un administrador
+        body: JSON.stringify({ nombre, email, contrasena, nombre_del_comercio, direccion, imagen, descripcion }) // Se incluye el rol para registrar un administrador
     };
 
     // Realizar la solicitud de creación de usuario
-    fetch(apiURL + '/register', requestOptions) // Asegúrate de que `apiURL` esté definido correctamente
+    fetch(apiURL + '/registerAdministrador', requestOptions) // Asegúrate de que `apiURL` esté definido correctamente
         .then(response => {
             if (!response.ok) {
                 return response.json().then(err => {

@@ -1,6 +1,6 @@
 from api.db.db_config import get_db_connection, DBError
 
-class Plato():
+class Plato:
     schema = {
         "nombre": str,
         "descripcion": str,
@@ -34,9 +34,10 @@ class Plato():
         self._precio = float(data[3])  # Convertimos a float explícitamente
         self._imagen = data[4]
         self._id_categoria = data[5]
-        self._suma_calificaciones = float(data[6]) if data[6] is not None else 0
-        self._cantidad_de_votantes = int(data[7]) if data[7] is not None else 0
-        self._id_admin = data[8]
+        self._id_admin = data[6]
+        self._suma_calificaciones = float(data[6]) if data[7] is not None else 0
+        self._cantidad_de_votantes = int(data[7]) if data[8] is not None else 0
+        self._activo = data[9]
 
     # Conversión a objeto JSON
     def to_json(self):
@@ -52,8 +53,9 @@ class Plato():
             "precio": self._precio,
             "imagen": self._imagen,
             "id_categoria": self._id_categoria,
+            "id_administrador": self._id_admin,
             "calificacion_promedio": promedio,
-            "id_administrador": self._id_admin
+            "activo": self._activo
         }
 
     @classmethod
@@ -61,14 +63,14 @@ class Plato():
         # Validar la entrada antes de interactuar con la base de datos
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
-        
+
         connection = get_db_connection()
         cursor = connection.cursor()
 
         try:
-            # Controlar si el plato ya está registrado (por nombre)
+            # Controlar si el plato ya está registrado (por nombre y administrador)
             nombre = data["nombre"]
-            cursor.execute('SELECT * FROM Platos WHERE nombre = %s AND id_administrador = %s', (nombre, id_administrador))
+            cursor.execute('SELECT * FROM Platos WHERE nombre = %s AND id_administrador = %s AND activo = 1', (nombre, id_administrador))
             row = cursor.fetchone()
 
             if row is not None:
@@ -82,10 +84,10 @@ class Plato():
 
             cursor.execute(
                 '''
-                INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, suma_calificaciones, cantidad_de_votantes, id_administrador) 
-                VALUES (%s, %s, %s, %s, %s, %s, %s, %s)
+                INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, id_administrador, suma_calificaciones, cantidad_de_votantes, activo) 
+                VALUES (%s, %s, %s, %s, %s, %s, %s, %s, 1)
                 ''',
-                (nombre, descripcion, precio, imagen, id_categoria, 0, 0, id_administrador)
+                (nombre, descripcion, precio, imagen, id_categoria, id_administrador, 0, 0)
             )
             connection.commit()
 
@@ -109,16 +111,18 @@ class Plato():
         return Plato(nuevo).to_json()
 
 
-    @classmethod   
-    def get_all_platos(cls, id_usuario):
-        #return {"columna1":"valor1"}
-        conn=get_db_connection()
-        cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Platos WHERE id_usuario = %s', (id_usuario,))
-        data=cursor.fetchall()
-        cursor.close()
-        conn.close()
-        print(data)
+    @classmethod
+    def get_all_platos(cls, id_administrador):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        try:
+            # Consultar solo los platos activos para el usuario especificado
+            cursor.execute('SELECT * FROM Platos WHERE id_administrador = %s AND activo = 1', (id_administrador,))
+            data = cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
 
         if len(data) > 0:
             lista = []
@@ -126,7 +130,7 @@ class Plato():
                 objeto = Plato(fila).to_json()
                 lista.append(objeto)
             return lista
-        
+
         raise DBError("No existe el recurso solicitado")
     
 
@@ -134,25 +138,28 @@ class Plato():
     
     
     @classmethod
-    def get_plato_by_id(cls, id):
-        #return {"columna1":"valor1"}
-        conn=get_db_connection()
-        cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Platos WHERE id_plato = {0}'.format(id))
-        data=cursor.fetchall()
-        cursor.close()
-        conn.close()
-        print(data)
+    def get_plato_by_id(cls, id, id_administrador):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        try:
+            # Consultar solo el plato activo por ID
+            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_administrador = %s AND activo = 1', (id, id_administrador))
+            data = cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
 
         if len(data) > 0:
             return Plato(data[0]).to_json()
-        
+
         raise DBError("No existe el recurso solicitado")
+
     
 
 
     @classmethod
-    def update_plato(cls, id, data, id_usuario):
+    def update_plato(cls, id, id_administrador, data):
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
         
@@ -160,26 +167,26 @@ class Plato():
         cursor = connection.cursor()
 
         try:
-            # Verificar si el recurso existe y pertenece al usuario
-            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_usuario = %s', (id, id_usuario))
+            # Verificar si el recurso existe, está activo y pertenece al administrador
+            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_administrador = %s AND activo = 1', (id, id_administrador))
             row = cursor.fetchone()
 
             if row is None:
-                raise DBError("No existe el recurso solicitado o no tienes permisos para modificarlo")
+                raise DBError("No existe el recurso solicitado, está inactivo o no tienes permisos para modificarlo")
             
             # Verificar si el nombre del plato ya está registrado por otro plato del mismo usuario
             nombre = data["nombre"]
             cursor.execute(
                 '''
                 SELECT * FROM Platos 
-                WHERE nombre = %s AND id_plato != %s AND id_usuario = %s
+                WHERE nombre = %s AND id_plato != %s AND id_administrador = %s AND activo = 1
                 ''', 
-                (nombre, id, id_usuario)
+                (nombre, id, id_administrador)
             )
             row = cursor.fetchone()
 
             if row is not None:
-                raise DBError("Plato ya registrado con ese nombre por el mismo usuario")
+                raise DBError("Plato ya registrado con ese nombre por el mismo administrador")
             
             # Actualizar los datos en la base de datos
             descripcion = data["descripcion"]
@@ -190,14 +197,14 @@ class Plato():
                 '''
                 UPDATE Platos 
                 SET nombre = %s, descripcion = %s, precio = %s, imagen = %s, id_categoria = %s 
-                WHERE id_plato = %s AND id_usuario = %s
+                WHERE id_plato = %s AND id_administrador = %s AND activo = 1
                 ''',
-                (nombre, descripcion, precio, imagen, id_categoria, id, id_usuario)
+                (nombre, descripcion, precio, imagen, id_categoria, id, id_administrador)
             )
             connection.commit()
 
             # Recuperar el recurso actualizado
-            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_usuario = %s', (id, id_usuario))
+            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_administrador = %s AND activo = 1', (id, id_administrador))
             actualizado = cursor.fetchone()
 
         except Exception as e:
@@ -209,29 +216,19 @@ class Plato():
 
         return Plato(actualizado).to_json()
 
-
     @classmethod
-    def delete_plato(cls, id, id_usuario):
+    def delete_plato(cls, id, id_administrador):
         connection = get_db_connection()
         cursor = connection.cursor()
 
         try:
-            # Verificar si el plato pertenece al usuario
-            cursor.execute('SELECT * FROM Platos WHERE id_plato = %s AND id_usuario = %s', (id, id_usuario))
-            row = cursor.fetchone()
-
-            if row is None:
-                raise DBError("El plato no existe o no pertenece al usuario")
-
-            # Borrar el plato
-            cursor.execute('DELETE FROM Platos WHERE id_plato = %s', (id,))
+            cursor.execute('UPDATE Platos SET activo = 0 WHERE id_plato = %s AND id_administrador = %s', (id, id_administrador))
             connection.commit()
-            rowcount = cursor.rowcount
 
+            rowcount = cursor.rowcount
         except Exception as e:
             connection.rollback()
-            raise DBError(f"Error al borrar el plato: {str(e)}")
-
+            raise DBError(f"Error al eliminar el plato: {str(e)}")
         finally:
             cursor.close()
             connection.close()
@@ -239,4 +236,30 @@ class Plato():
         if rowcount > 0:
             return {"id elemento eliminado": id}
 
-        raise DBError("No se pudo borrar el plato")
+        raise DBError("No existe el recurso solicitado o ya está inactivo")
+    
+
+
+    # para USUARIOS
+
+    @classmethod
+    def get_all_platos_usuarios(cls):
+        conn = get_db_connection()
+        cursor = conn.cursor()
+
+        try:
+            # Consultar solo los platos activos para el usuario especificado
+            cursor.execute('SELECT * FROM Platos WHERE activo = 1', ())
+            data = cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
+
+        if len(data) > 0:
+            lista = []
+            for fila in data:
+                objeto = Plato(fila).to_json()
+                lista.append(objeto)
+            return lista
+
+        raise DBError("No existe el recurso solicitado")

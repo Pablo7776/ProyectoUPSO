@@ -10,8 +10,8 @@ class User():
     schema = {
         "nombre": str,
         "email": str,
-        "contrasena": str,
-        "rol": str  # Puede ser 'usuario' o 'administrador'
+        "direccion": str,
+        "contrasena": str
     }
 
     @classmethod
@@ -27,35 +27,37 @@ class User():
             if type(data[key]) != cls.schema[key]:
                 print("error en type")
                 return False
-        # Validar rol como un valor permitido
-        if "rol" in data and data["rol"] not in ["usuario", "administrador"]:
-            print("error en rol")
-            return False
-        return True
+            return True
 
     def __init__(self, data):
         self._id_usuario = data[0]
         self._nombre = data[1]
         self._email = data[2]
-        self._rol = data[4]
+        self._direccion = data[3]
+        self._contrasena = data[4]
+        self._activo = data[5]
 
     def to_json(self):
         return {
             "id_usuario": self._id_usuario,
             "nombre": self._nombre,
             "email": self._email,
-            "rol": self._rol
+            "direccion": self._direccion,
+            "contrasena": self._contrasena,
+            "activo": self._activo
         }
 
     @classmethod
-    def register(cls, data):
+    def registerUsuario(cls, data):
         if not cls.validate(data):
             raise DBError({"message": "Campos/valores inválidos", "code": 400})
 
         nombre = data["nombre"]
         email = data["email"]
+        direccion = data["direccion"]
         contrasena = data["contrasena"]
-        rol = data.get("rol", "usuario")  # Valor por defecto: 'usuario'
+
+
 
         connection = get_db_connection()
         cursor = connection.cursor()
@@ -71,8 +73,8 @@ class User():
 
         # Insertar el nuevo usuario
         cursor.execute(
-            'INSERT INTO Usuarios (nombre, email, contrasena, rol) VALUES (%s, %s, %s, %s)',
-            (nombre, email, hashed_password, rol)
+            'INSERT INTO Usuarios (nombre, email, direccion, contrasena) VALUES (%s, %s, %s, %s)',
+            (nombre, email, direccion, hashed_password)
         )
         connection.commit()
 
@@ -89,17 +91,17 @@ class User():
         return User(nuevo).to_json()
 
     @classmethod
-    def login(cls, auth):
+    def userLogin(cls, auth):
         if not auth or not auth.username or not auth.password:
             raise DBError({"message": "No autorizado", "code": 401})
 
         connection = get_db_connection()
         cursor = connection.cursor()
         # Buscar usuario por email
-        cursor.execute('SELECT id_usuario, nombre, email, contrasena, rol FROM Usuarios WHERE email = %s', (auth.username,))
+        cursor.execute('SELECT id_usuario, nombre, email, direccion, contrasena FROM Usuarios WHERE email = %s', (auth.username,))
         row = cursor.fetchone()
 
-        if not row or not check_password_hash(row[3], auth.password):  # row[3] es la contraseña hasheada
+        if not row or not check_password_hash(row[4], auth.password):  # row[4] es la contraseña hasheada
             raise DBError({"message": "No autorizado", "code": 401})
 
         # Generar token JWT
@@ -107,11 +109,11 @@ class User():
         token = jwt.encode({
             'nombre': row[1],
             'id_usuario': row[0],
-            'rol': row[4],
+            'direccion': row[3],
             'exp': exp_timestamp
         }, app.config['SECRET_KEY'], algorithm="HS256")
 
         cursor.close()
         connection.close()
 
-        return {"token": token, "nombre": row[1], "email": row[2], "rol": row[4], "id_usuario": row[0]}
+        return {"token": token, "nombre": row[1], "email": row[2], "direccion": row[3], "id_usuario": row[0]}

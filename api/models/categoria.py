@@ -6,6 +6,7 @@ class Categoria:
         "activo": bool  # Nuevo campo agregado al esquema
     }
 
+
     @classmethod
     def validate(cls, data):
         if data is None or type(data) != dict:
@@ -34,6 +35,7 @@ class Categoria:
             "activo": self._activo
         }
 
+
     @classmethod
     def create_categoria(cls, data, id_administrador):
         # Validar los datos del cuerpo (sin incluir id_administrador)
@@ -49,8 +51,8 @@ class Categoria:
             activo = data.get("activo", True)  # Por defecto, activo es True
 
             cursor.execute(
-                'SELECT * FROM Categorias WHERE nombre = %s AND id_administrador = %s',
-                (nombre, id_administrador)
+                'SELECT * FROM Categorias WHERE nombre = %s AND id_administrador = %s AND activo = %s',
+                (nombre, id_administrador, 1)
             )
             row = cursor.fetchone()
 
@@ -84,48 +86,79 @@ class Categoria:
         return Categoria(nuevo).to_json()
 
 
+    @classmethod   
+    def get_all_categoria(cls, id_administrador):
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
+        try:
+            # Solo seleccionar categorías activas
+            cursor.execute(
+                'SELECT * FROM Categorias WHERE id_administrador = %s AND activo = 1',
+                (id_administrador,)
+            )
+            data = cursor.fetchall()
+        except Exception as e:
+            raise DBError(f"Error al obtener categorías: {str(e)}")
+        finally:
+            cursor.close()
+            conn.close()
 
+        if data:
+            lista = [Categoria(fila).to_json() for fila in data]
+            return lista
+
+        raise DBError("No existen categorías activas para este administrador")
+    
 
     @classmethod   
     def get_all_categoria(cls, id_administrador):
-        #return {"columna1":"valor1"}
-        conn=get_db_connection()
-        cursor=conn.cursor()
-        cursor.execute('SELECT * FROM Categorias WHERE id_administrador = %s', (id_administrador,))
-        data=cursor.fetchall()
-        cursor.close()
-        conn.close()
-        print(data)
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
-        if len(data) > 0:
-            lista = []
-            for fila in data:
-                objeto = Categoria(fila).to_json()
-                lista.append(objeto)
+        try:
+            # Solo seleccionar categorías activas
+            cursor.execute(
+                'SELECT * FROM Categorias WHERE id_administrador = %s AND activo = 1',
+                (id_administrador,)
+            )
+            data = cursor.fetchall()
+        except Exception as e:
+            raise DBError(f"Error al obtener categorías: {str(e)}")
+        finally:
+            cursor.close()
+            conn.close()
+
+        if data:
+            lista = [Categoria(fila).to_json() for fila in data]
             return lista
-        
-        raise DBError("No existe el recurso solicitado")
-    
+
+        raise DBError("No existen categorías activas para este administrador")
 
 
-    @classmethod   
+    @classmethod
     def get_categoria_by_id(cls, id, id_administrador):
-        #return {"columna1":"valor1"}
-        conn=get_db_connection()
-        cursor=conn.cursor()
-        cursor.execute("SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s",(id, id_administrador))
-        data=cursor.fetchall()
-        cursor.close()
-        conn.close()
-        print(data)
+        conn = get_db_connection()
+        cursor = conn.cursor()
 
-        if len(data) > 0:
-            return Categoria(data[0]).to_json()
-        
-        raise DBError("No existe el recurso solicitado")
+        try:
+            # Solo seleccionar categorías activas
+            cursor.execute(
+                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s AND activo = 1',
+                (id, id_administrador)
+            )
+            data = cursor.fetchone()
+        except Exception as e:
+            raise DBError(f"Error al obtener la categoría: {str(e)}")
+        finally:
+            cursor.close()
+            conn.close()
+
+        if data:
+            return Categoria(data).to_json()
+
+        raise DBError("No existe la categoría solicitada o está inactiva")
     
-
 
     @classmethod
     def update_categoria(cls, id, id_administrador, data):
@@ -133,17 +166,18 @@ class Categoria:
         if not cls.validate(data):
             raise DBError("Campos/valores inválidos")
 
-        # Conectar a la base de datos
         connection = get_db_connection()
         cursor = connection.cursor()
 
         try:
-            # Extraer el nombre desde los datos recibidos
+            # Extraer los datos desde la entrada
             nombre = data["nombre"]
+            activo = data.get("activo", True)  # Por defecto, activo es True
 
-            # Verificar si la categoría existe y no pertenece al mismo ID
+            # Verificar si la categoría existe
             cursor.execute(
-                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s', (id, id_administrador)
+                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s',
+                (id, id_administrador)
             )
             row = cursor.fetchone()
 
@@ -152,7 +186,8 @@ class Categoria:
 
             # Verificar si el nombre ya está registrado por otra categoría
             cursor.execute(
-                'SELECT * FROM Categorias WHERE nombre = %s AND id_categoria != %s AND id_administrador = %s', (nombre, id, id_administrador)
+                'SELECT * FROM Categorias WHERE nombre = %s AND id_categoria != %s AND id_administrador = %s',
+                (nombre, id, id_administrador)
             )
             row = cursor.fetchone()
 
@@ -161,14 +196,15 @@ class Categoria:
 
             # Actualizar los datos en la tabla
             cursor.execute(
-                'UPDATE Categorias SET nombre = %s WHERE id_categoria = %s AND id_administrador = %s',
-                (nombre, id, id_administrador)
+                'UPDATE Categorias SET nombre = %s, activo = %s WHERE id_categoria = %s AND id_administrador = %s',
+                (nombre, activo, id, id_administrador)
             )
             connection.commit()
 
             # Recuperar la categoría actualizada
             cursor.execute(
-                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s', (id, id_administrador)
+                'SELECT * FROM Categorias WHERE id_categoria = %s AND id_administrador = %s',
+                (id, id_administrador)
             )
             actualizado = cursor.fetchone()
 
@@ -177,27 +213,35 @@ class Categoria:
             raise DBError(f"Error al actualizar la categoría: {str(e)}")
 
         finally:
-            # Cerrar la conexión
             cursor.close()
             connection.close()
 
-        # Retornar la categoría actualizada como JSON
         return Categoria(actualizado).to_json()
 
-
-
-    
 
     @classmethod
     def delete_categoria(cls, id, id_administrador):
         connection = get_db_connection()
         cursor = connection.cursor()
-        cursor.execute('DELETE FROM Categorias WHERE id_categoria = %s AND id_administrador = %s', (id, id_administrador,))
-        connection.commit()
-        rowcount = cursor.rowcount
-        cursor.close()
-        connection.close()
+
+        try:
+            # Realizar el borrado lógico estableciendo activo a 0
+            cursor.execute(
+                'UPDATE Categorias SET activo = 0 WHERE id_categoria = %s AND id_administrador = %s',
+                (id, id_administrador)
+            )
+            connection.commit()
+
+            # Verificar si alguna fila fue afectada
+            rowcount = cursor.rowcount
+        except Exception as e:
+            connection.rollback()
+            raise DBError(f"Error al eliminar la categoría: {str(e)}")
+        finally:
+            cursor.close()
+            connection.close()
+
         if rowcount > 0:
             return {"id elemento eliminado": id}
-        
-        raise DBError("No existe el recurso solicitado")
+
+        raise DBError("No existe el recurso solicitado o ya está inactivo")

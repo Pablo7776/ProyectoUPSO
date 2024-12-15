@@ -4,53 +4,65 @@ from flask import jsonify, request
 from api.utils.security import token_required
 
 
+# para Usuarios 
 
-@app.route('/nuevoPlato/<int:id_administrador>', methods = ['POST'])
-def create_plato(id_usuario):
+@app.route('/platos', methods = ['GET'])
+#@token_required
+def obtener_todos_los_platos():
+    try:
+        menus = Plato.get_all_platos_usuarios()
+        return jsonify( menus ), 200
+    except Exception as e:
+        return jsonify( {"message": e.args[0]} ), 400
+
+#para administradores
+
+@app.route('/nuevoPlato/administrador:<int:id_administrador>', methods = ['POST'])
+def create_plato(id_administrador):
     data = request.get_json()
     try:
-        menu = Plato.create_plato(data, id_usuario)
+        menu = Plato.create_plato(data, id_administrador)
         return jsonify( menu) , 201
     except Exception as e:
         return jsonify( {"message" : e.args[0]}), 400
     
 
 
-@app.route('/platos/<int:id_usuario>', methods = ['GET'])
+@app.route('/platos/administrador:<int:id_administrador>', methods = ['GET'])
 #@token_required
-def get_all_platos(id_usuario):
+def get_all_platos(id_administrador):
     try:
-        menus = Plato.get_all_platos(id_usuario)
+        menus = Plato.get_all_platos(id_administrador)
         return jsonify( menus ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400
     
 
-@app.route('/plato/<int:id>', methods = ['GET'])
-def get_plato_by_id(id):
+@app.route('/plato/plato:<int:id>/administrador:<int:id_administrador>', methods = ['GET'])
+def get_plato_by_id(id, id_administrador):
     try:
-        menu = Plato.get_plato_by_id(id)
+        menu = Plato.get_plato_by_id(id, id_administrador)
         return jsonify( menu ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400
     
 
-@app.route('/actualizarPlato/<int:id>/<int:id_usuario>', methods=['PUT'])
-def update_plato(id, id_usuario):
+@app.route('/actualizarPlato/plato:<int:id>/administrador:<int:id_administrador>', methods=['PUT'])
+def update_plato(id, id_administrador):
     data = request.get_json()
     try:
         # Llamar al método para actualizar el plato con el id y el id_usuario
-        updated_plato = Plato.update_plato(id, data, id_usuario)
+        updated_plato = Plato.update_plato(id, id_administrador, data)
         return jsonify(updated_plato), 200
     except Exception as e:
         return jsonify({"message": e.args[0]}), 400
     
 
 
-@app.route('/borrarPlato/<int:id>/<int:id_usuario>', methods=['DELETE'])
-def delete_plato(id, id_usuario):
+@app.route('/borrarPlato/plato:<int:id>/administrador:<int:id_administrador>', methods=['PUT'])
+def delete_plato(id, id_administrador):
     try:
-        deleted_plato = Plato.delete_plato(id, id_usuario)
+        deleted_plato = Plato.delete_plato(id, id_administrador)
         return jsonify(deleted_plato), 200
     except Exception as e:
         return jsonify({"message": e.args[0]}), 400

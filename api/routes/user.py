@@ -4,11 +4,11 @@ from flask import jsonify, request
 from api.db.db_config import DBError
 
 
-@app.route('/register', methods=['POST'])
-def register():
+@app.route('/registerUsuario', methods=['POST'])
+def registerUsuario():
     data = request.get_json()
     try:
-        user = User.register(data)
+        user = User.registerUsuario(data)
         return jsonify( user ), 201
     except Exception as e:
         if isinstance(e, DBError):
@@ -17,11 +17,11 @@ def register():
         return jsonify( {"message": e.args[0]} ), 400
     
 
-@app.route('/login', methods=['POST'])
-def register_user():
+@app.route('/loginUsuario', methods=['POST'])
+def userLogin():
     auth = request.authorization
     try:
-        user = User.login(auth)
+        user = User.userLogin(auth)
         return jsonify( user ), 200
     except Exception as e:
         if isinstance(e, DBError):

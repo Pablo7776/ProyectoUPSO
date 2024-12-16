@@ -10,25 +10,33 @@ USE proyectoPedidosDeComidas;
 -- Borramos datos existentes en la tabla Usuarios
 -- DELETE FROM Usuarios;
 
--- Insertar datos de prueba en la tabla Usuarios
--- INSERT INTO Usuarios (nombre, email, contraseña, rol) VALUES
--- ('Juan Pérez', 'juan.perez@example.com', 'contraseña123', 'usuario'),
--- ('María Gómez', 'maria.gomez@example.com', 'segura456', 'administrador'),
--- ('Carlos López', 'carlos.lopez@example.com', 'clave789', 'usuario'),
--- 'Ana Torres', 'ana.torres@example.com', 'ana2024', 'usuario');
 
 
-INSERT INTO Categorias (nombre) VALUES
-('ensaladas'),
-('entradas'),
-('plato principal'),
-('menu del día'),
-('bebidas');
+INSERT INTO Categorias (nombre, id_administrador, activo) VALUES 
+('Entradas', 1, 1),
+('Platos Principales', 1, 1),
+('Postres', 1, 1),
+('Bebidas', 1, 1),
+('Sopas', 1, 1);
 
 
-INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, calificacion_promedio) VALUES
-('Pizza Margherita', 'Pizza clásica con tomate, mozzarella, albahaca y aceite de oliva.', 10.50, 'ruta_imagen/pizza_margherita.jpg', 1, 4.5),
-('Paella Valenciana', 'Plato típico de la región de Valencia, con arroz, mariscos y verduras.', 15.00, 'ruta_imagen/paella_valenciana.jpg', 2, 4.7),
-('Hamburguesa Americana', 'Hamburguesa con carne de res, queso cheddar, bacon, lechuga, tomate y cebolla.', 8.75, 'ruta_imagen/hamburguesa_americana.jpg', 1, 4.6),
-('Sushi Roll', 'Rollos de sushi con atún, aguacate, pepino y arroz con vinagre.', 12.00, 'ruta_imagen/sushi_roll.jpg', 3, 4.8),
-('Tacos al Pastor', 'Tacos de cerdo marinado al estilo mexicano, con piña, cebolla y cilantro.', 6.50, 'ruta_imagen/tacos_al_pastor.jpg', 4, 4.3);
+INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, id_administrador, suma_calificaciones, cantidad_de_votantes, activo) VALUES 
+-- Platos de Entradas (id_categoria = 1)
+('Empanadas de Carne', 'Empanadas rellenas con carne cortada a cuchillo y especias.', 120.50, 'https://example.com/empanadas.jpg', 1, 1, 0, 0, 1),
+('Bruschetta', 'Tostadas con tomate fresco, albahaca y aceite de oliva.', 90.00, NULL, 1, 1, 0, 0, 1),
+
+-- Platos Principales (id_categoria = 2)
+('Milanesa Napolitana', 'Milanesa de carne con salsa de tomate, jamón y queso.', 450.00, 'https://example.com/milanesa.jpg', 2, 1, 0, 0, 1),
+('Pizza Margarita', 'Pizza clásica con mozzarella, tomate y albahaca.', 800.00, NULL, 2, 1, 0, 0, 1),
+
+-- Postres (id_categoria = 3)
+('Flan Casero', 'Flan de leche con caramelo y opción de crema o dulce de leche.', 300.00, 'https://example.com/flan.jpg', 3, 1, 0, 0, 1),
+('Helado Artesanal', 'Helado artesanal con sabores variados.', 250.00, NULL, 3, 1, 0, 0, 1),
+
+-- Bebidas (id_categoria = 4)
+('Agua Mineral', 'Botella de agua sin gas.', 120.00, NULL, 4, 1, 0, 0, 1),
+('Jugo de Naranja', 'Jugo de naranja exprimido natural.', 200.00, 'https://example.com/jugo.jpg', 4, 1, 0, 0, 1),
+
+-- Sopas (id_categoria = 5)
+('Sopa de Calabaza', 'Sopa cremosa de calabaza con especias.', 180.00, NULL, 5, 1, 0, 0, 1),
+('Sopa de Pollo', 'Sopa reconfortante con pollo, verduras y fideos.', 200.00, 'https://example.com/sopa.jpg', 5, 1, 0, 0, 1);

@@ -43,7 +43,7 @@ function userLogin() {
     };
 
     // Realizar la solicitud de inicio de sesión
-    fetch(apiURL + '/login', requestOptions)
+    fetch(apiURL + '/loginUsuario', requestOptions)
         .then(response => handleResponse(response))
         .then(response => {
             if (response.token) {

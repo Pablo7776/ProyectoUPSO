@@ -2,9 +2,9 @@ document.addEventListener("DOMContentLoaded", () => {
     // Limpiar cualquier dato de sesión previo
     localStorage.removeItem("token");
     localStorage.removeItem("email");
-    localStorage.removeItem("id_usuario");
-    localStorage.removeItem("nombre");
-    localStorage.removeItem("rol");
+    localStorage.removeItem("id_administrador");
+    //localStorage.removeItem("nombre");
+    //localStorage.removeItem("rol");
 });
 function userLogin() {
     // Obtener los valores ingresados en el formulario
@@ -43,7 +43,7 @@ function userLogin() {
     };
 
     // Realizar la solicitud de inicio de sesión
-    fetch(apiURL + '/login', requestOptions)
+    fetch(apiURL + '/loginAdministrador', requestOptions)
         .then(response => handleResponse(response))
         .then(response => {
             if (response.token) {

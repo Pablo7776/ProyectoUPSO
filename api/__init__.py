@@ -14,3 +14,4 @@ import api.routes.user
 import api.routes.categoria
 import api.routes.plato
 import api.routes.pedido
+import api.routes.comercio

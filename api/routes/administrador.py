@@ -28,3 +28,17 @@ def login_administrador():
             info = e.args[0]
             return jsonify(info), info["code"]
         return jsonify( {"message": e.args[0]} ), 400
+    
+@app.route('/desactivarAdministrador', methods=['PUT'])
+def desactivar_administrador():
+    auth = request.authorization
+
+    try:
+        user = Administrador.dar_de_baja(auth)
+        return jsonify( user ), 200
+
+    except Exception as e:
+        if isinstance(e, DBError):
+            info = e.args[0]
+            return jsonify(info), info["code"]
+        return jsonify( {"message": e.args[0]} ), 400

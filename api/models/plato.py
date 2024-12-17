@@ -239,17 +239,19 @@ class Plato:
         raise DBError("No existe el recurso solicitado o ya está inactivo")
     
 
-
+    #|||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
     # para USUARIOS
+    #|||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||||
+
 
     @classmethod
-    def get_all_platos_usuarios(cls):
+    def get_all_platos_usuarios(cls, id_administrador):
         conn = get_db_connection()
         cursor = conn.cursor()
 
         try:
             # Consultar solo los platos activos para el usuario especificado
-            cursor.execute('SELECT * FROM Platos WHERE activo = 1', ())
+            cursor.execute('SELECT * FROM Platos WHERE activo = 1 AND id_administrador = %s', (id_administrador,))
             data = cursor.fetchall()
         finally:
             cursor.close()

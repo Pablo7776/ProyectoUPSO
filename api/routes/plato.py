@@ -6,11 +6,11 @@ from api.utils.security import token_required
 
 # para Usuarios 
 
-@app.route('/platos', methods = ['GET'])
+@app.route('/platos/platosdeladministrador:<int:id_administrador>', methods = ['GET'])
 #@token_required
-def obtener_todos_los_platos():
+def obtener_todos_los_platos_de_un_administrador(id_administrador):
     try:
-        menus = Plato.get_all_platos_usuarios()
+        menus = Plato.get_all_platos_usuarios(id_administrador)
         return jsonify( menus ), 200
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400

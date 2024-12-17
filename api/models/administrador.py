@@ -139,3 +139,32 @@ class Administrador:
             "descripcion": row[7],
             "activo": row[8]
         }
+
+
+
+    @classmethod
+    def dar_de_baja(cls, auth):
+        if not auth or not auth.username or not auth.password:
+            raise DBError({"message": "No autorizado", "code": 401})
+        
+        connection = get_db_connection()
+        cursor = connection.cursor()
+
+        try:
+            # Verificar si el administrador existe y está activo
+            cursor.execute('SELECT activo FROM Administradores WHERE email = %s AND activo = 1', (auth.username,))
+            row = cursor.fetchone()
+
+            if not row:
+                raise DBError({"message": "Administrador no encontrado", "code": 404})
+
+            if row[0] == 0:  # Ya está inactivo
+                raise DBError({"message": "El administrador ya está dado de baja", "code": 400})
+
+            # Actualizar el estado activo a 0
+            cursor.execute('UPDATE Administradores SET activo = 0 WHERE email = %s', (auth.username,))
+            connection.commit()
+
+        finally:
+            cursor.close()
+            connection.close()

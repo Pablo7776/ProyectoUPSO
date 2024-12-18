@@ -1,14 +1,14 @@
 document.addEventListener("DOMContentLoaded", () => {
     // Limpiar cualquier dato de sesión previo
     localStorage.removeItem("token");
-    localStorage.removeItem("username");
-    localStorage.removeItem("id");
+    localStorage.removeItem("email");
+    localStorage.removeItem("nombre");
 });
 
 
 function userLogin() {
     // Obtener los valores ingresados en el formulario
-    const username = document.getElementById("username").value;
+    const email = document.getElementById("email").value;
     const password = document.getElementById("password").value;
 
     // Elemento para mostrar mensajes al usuario
@@ -20,7 +20,7 @@ function userLogin() {
      const spinner = document.getElementById('loading-spinner');
 
     // Validación de campos
-    if (!username || !password) {
+    if (!email || !password) {
         messageElement.innerHTML = "Por favor, complete ambos campos.";
         messageElement.classList.add('error');
         return;
@@ -33,7 +33,7 @@ function userLogin() {
     submitBtn.disabled = true;
 
     // Configuración de la solicitud
-    const credentials = btoa(`${username}:${password}`);
+    const credentials = btoa(`${email}:${password}`);
     const requestOptions = {
         method: 'POST',
         headers: {
@@ -49,11 +49,12 @@ function userLogin() {
             if (response.token) {
                 // Almacenar los datos de sesión en localStorage
                 localStorage.setItem("token", response.token);
-                localStorage.setItem("username", response.username);
-                localStorage.setItem("id", response.id);
+                localStorage.setItem("email", response.email);
+                localStorage.setItem("nombre", response.nombre);
 
                 // Redirigir al usuario al dashboard
-                window.location.href = "dashboard.html";
+                //window.location.href = "dashboard.html";
+                window.location.href = "../index.html";
             } else {
                 // Mensaje en caso de que no se obtenga un token
                 messageElement.innerHTML = response.message || "Error al iniciar sesión.";

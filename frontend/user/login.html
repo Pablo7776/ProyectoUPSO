@@ -8,28 +8,11 @@
     <link rel="stylesheet" href="./css/style.css">
 </head>
 <body>
-    <!--
-    <div id="form-iniciarSesion" class="formulario">
-        <h1>Inicio de sesión</h1>
-        <form method="post">
-            <div class="email">
-                <label>Email</label>
-                <input type="text" required>
-            </div>
-            <div class="password">
-                <label>Contraseña</label>
-                <input type="password" required>
-            </div>
-            <button type="submit">INICIAR</button>
-            <button type="button" id="btn-registrarse">REGISTRARSE</button>
-        </form>
-    </div>
--->
     <main class="container">
         <h2>Iniciar Sesión</h2>
         <form id="loginForm">
-            <label for="username">Usuario:</label>
-            <input type="text" id="username" name="username" required>
+            <label for="email">Email:</label>
+            <input type="text" id="email" name="email" required>
 
             <label for="password">Contraseña:</label>
             <input type="password" id="password" name="password" required>
@@ -37,6 +20,10 @@
             <button type="button" id="login-btn" onclick="userLogin()">Ingresar
                 <span class="loading-spinner" id="loading-spinner"></span>
             </button>
+            <h3>aun no tienes una cuenta???</h3>
+            <a href="./register.html" class="btn">Crear Cuenta</a>
+
+
         </form>
         <p id="message"></p>
     </main>

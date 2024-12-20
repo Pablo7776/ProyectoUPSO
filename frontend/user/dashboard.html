@@ -3,26 +3,49 @@
 <head>
     <meta charset="UTF-8">
     <title>Clase</title>
-    <!DOCTYPE html>
-    <html lang="es-AR">
-        <head>
-            <meta charset="UTF-8">
-            <meta name="viewport" content="width=device-width, initial-scale=1.0">
-            <title>Dashboard</title>
-            <link rel="stylesheet" href="css/style.css">
-        </head>
-        <body>
-            <header> 
-                <h2> Bienvenido <span id="username"> </span> </h2>  
-            </header>
-            <main class="container">            
-                <p id="message"></p>
-                <button id="load-products-btn" onclick="getProductsByUser()" > Cargar productos 
-                    <span class="loading-spinner" id="loading-spinner"></span>
-                </button>
-            </main>            
-        </body>
-    
-        <script src="../common/js/common.js"></script>
-        <script src="js/dashboard.js"> </script>        
-    </html>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="css/dashboard.css">
+</head>
+<body>
+    <header> 
+        <h2> Bienvenido <span id="username"> </span> </h2>  
+    </header>  
+        <section id="menu">
+            <h2>Menú</h2>
+            <h2>Selecione los platos que desee</h2>
+            <div id="grid-menu">
+              <!-- Aquí se mostrarán los platos del menú -->
+            </div>
+        </section>
+    </main>            
+    <!-- Modal para confirmar pedido -->
+    <div id="modal" class="modal" style="display: none;">
+        <div class="modal-content">
+            <h2>USTED ESTÁ POR ORDENAR</h2>
+            <div id="selectedItems"></div>
+            <div id="totalPrice"></div>
+            
+            <h3>Seleccionar Método de Pago</h3>
+            <form id="payment-method-form">
+                <label>
+                    <input type="radio" name="payment-method" value="tarjeta" checked>
+                    Tarjeta
+                </label><br>
+                <label>
+                    <input type="radio" name="payment-method" value="transferencia">
+                    Transferencia
+                </label><br>
+                <label>
+                    <input type="radio" name="payment-method" value="otro">
+                    Otro
+            </form>
+             
+            <button id="confirmOrder">Confirmar Pedido</button>
+            <button id="backButton">Volver</button> <!-- Botón Volver -->
+        </div>
+    </div>
+
+    <script src="../common/js/common.js"></script>
+    <script src="js/dashboard.js"></script>        
+</body>
+</html>

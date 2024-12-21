@@ -59,7 +59,7 @@ def update_plato(id, id_administrador):
     
 
 
-@app.route('/borrarPlato/plato:<int:id>/administrador:<int:id_administrador>', methods=['PUT'])
+@app.route('/borrarPlato/plato:<int:id>/administrador:<int:id_administrador>', methods=['DELETE'])
 def delete_plato(id, id_administrador):
     try:
         deleted_plato = Plato.delete_plato(id, id_administrador)

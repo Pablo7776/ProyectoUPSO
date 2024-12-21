@@ -50,7 +50,7 @@ function userLogin() {
                 // Almacenar los datos de sesión en localStorage
                 localStorage.setItem("token", response.token);
                 localStorage.setItem("username", response.nombre);  // Guarda el nombre del usuario
-                localStorage.setItem("id", response.id_usuario);
+                localStorage.setItem("id_administrador", response.id_administrador);
 
                 // Redirigir al usuario al dashboard
                  window.location.href = "dashboard.html";

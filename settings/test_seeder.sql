@@ -40,3 +40,16 @@ INSERT INTO Platos (nombre, descripcion, precio, imagen, id_categoria, id_admini
 -- Sopas (id_categoria = 5)
 ('Sopa de Calabaza', 'Sopa cremosa de calabaza con especias.', 180.00, NULL, 5, 1, 0, 0, 1),
 ('Sopa de Pollo', 'Sopa reconfortante con pollo, verduras y fideos.', 200.00, 'https://example.com/sopa.jpg', 5, 1, 0, 0, 1);
+
+
+
+INSERT INTO Pedidos (id_usuario, fecha_hora, estado, precio_total, metodo_pago, activo)
+VALUES 
+(1, NOW(), 'pendiente', 75.00, 'tarjeta', 1);
+
+
+
+INSERT INTO Detalle_Pedido (id_pedido, id_plato, cantidad, subtotal)
+VALUES
+(LAST_INSERT_ID(), 1, 2, 30.00), -- 2 unidades del plato con id 1, subtotal 30.00
+(LAST_INSERT_ID(), 3, 3, 45.00); -- 3 unidades del plato con id 3, subtotal 45.00

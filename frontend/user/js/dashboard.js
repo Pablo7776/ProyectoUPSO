@@ -1,6 +1,6 @@
 function getProductsByUser () {
     const id_usuario = 1; // Reemplaza con el ID del usuario que deseas obtener los platos
-    const url = `${apiURL}/platos`; // Reemplaza con la URL de tu API
+    const url = `${apiURL}/platos/platosdeladministrador:4`; // Reemplaza con la URL de tu API
     const token = 'tu_token_aqui'; // Reemplaza con el token de autorización
 
     fetch(url, {

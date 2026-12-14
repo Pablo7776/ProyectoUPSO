@@ -117,9 +117,9 @@ En la raíz del proyecto, crear un archivo `.env` con el siguiente contenido
 ```
 DB_HOST=localhost
 DB_PORT=3306
-DB_USER=flask_user_name
-DB_PASSWORD=flask_user_password
-DB_NAME=flask_app_db
+DB_USER=pedidos_app
+DB_PASSWORD=12345678
+DB_NAME=proyectoPedidosDeComidas
 PORT=5000
 HOST=localhost
 ```

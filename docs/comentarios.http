@@ -26,3 +26,52 @@ Content-Type: application/json
 
 ### Pieza 2 - el promedio se actualizó en el menú (la Milanesa tiene que mostrar 4.5)
 GET {{url}}/comercios/1/menu
+
+### Pieza 3 - plato que nunca pediste (espera 403)
+POST {{url}}/platos/2/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 5}
+
+### Pieza 3 - crear un pedido con Pizza (espera 201)
+# @name pedidoPizza
+POST {{url}}/pedidos/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 2, "cantidad": 1}]}
+
+### Pieza 3 - con el pedido pendiente todavía no se puede (espera 403)
+POST {{url}}/platos/2/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 5}
+
+### Pieza 3 - admin: en preparación
+PUT {{url}}/administradores/1/pedidos/{{pedidoPizza.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "en preparación"}
+
+### Pieza 3 - admin: enviado
+PUT {{url}}/administradores/1/pedidos/{{pedidoPizza.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "enviado"}
+
+### Pieza 3 - admin: entregado
+PUT {{url}}/administradores/1/pedidos/{{pedidoPizza.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "entregado"}
+
+### Pieza 3 - ahora sí puede calificar (espera 201)
+POST {{url}}/platos/2/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 5, "comentario": "La mejor pizza"}
+
+### Pieza 3 - segunda vez (espera 409)
+POST {{url}}/platos/2/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 1}

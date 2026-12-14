@@ -61,7 +61,30 @@ class Comentario:
             if not cursor.fetchone():
                 raise DBError({"message": "Usuario no encontrado", "code": 404})
 
-            # 3) Guardar el comentario
+            # 3) Solo se puede calificar un plato que el usuario ya recibió
+            cursor.execute(
+                '''SELECT 1
+                   FROM Pedidos p
+                   JOIN Detalle_Pedido dp ON dp.id_pedido = p.id_pedido
+                   WHERE p.id_usuario = %s AND dp.id_plato = %s AND p.estado = 'entregado'
+                   LIMIT 1''',
+                (id_usuario, id_plato)
+            )
+            if not cursor.fetchone():
+                raise DBError({
+                    "message": "Solo podés calificar platos de pedidos que ya recibiste",
+                    "code": 403
+                })
+
+            # 4) Un solo comentario por usuario y por plato
+            cursor.execute(
+                'SELECT 1 FROM Comentarios WHERE id_usuario = %s AND id_plato = %s AND activo = 1',
+                (id_usuario, id_plato)
+            )
+            if cursor.fetchone():
+                raise DBError({"message": "Ya calificaste este plato", "code": 409})
+
+            # 5) Guardar el comentario
             cursor.execute(
                 '''INSERT INTO Comentarios (id_usuario, id_plato, comentario, calificacion)
                    VALUES (%s, %s, %s, %s)''',
@@ -69,7 +92,7 @@ class Comentario:
             )
             id_comentario = cursor.lastrowid
 
-            # 4) Sumar la calificación al plato (para calcular el promedio)
+            # 6) Sumar la calificación al plato (para calcular el promedio)
             cursor.execute(
                 '''UPDATE Platos
                    SET suma_calificaciones = suma_calificaciones + %s,

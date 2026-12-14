@@ -68,6 +68,8 @@ CREATE TABLE Pedidos (
     estado ENUM('pendiente', 'en preparación', 'enviado', 'entregado', 'cancelado') DEFAULT 'pendiente',
     precio_total DECIMAL(10, 2) NOT NULL,
     metodo_pago ENUM('tarjeta', 'efectivo', 'otro') NOT NULL,
+    pagado BOOLEAN DEFAULT 0, -- 1 cuando el pago fue registrado
+    fecha_pago DATETIME NULL, -- Momento en que se registró el pago
     activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
     FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario),
     FOREIGN KEY (id_administrador) REFERENCES Administradores(id_administrador)

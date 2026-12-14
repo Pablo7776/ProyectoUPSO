@@ -75,6 +75,8 @@ class Pedido():
         self._nombre_usuario = fila[7]
         self._direccion_entrega = fila[8]
         self._nombre_comercio = fila[9]
+        self._pagado = bool(fila[10])
+        self._fecha_pago = fila[11]
         self._platos = platos or []
 
     # Conversión a objeto JSON
@@ -90,6 +92,8 @@ class Pedido():
             "estado": self._estado,
             "precio_total": self._precio_total,
             "metodo_pago": self._metodo_pago,
+            "pagado": self._pagado,
+            "fecha_pago": self._fecha_pago.strftime("%Y-%m-%d %H:%M:%S") if self._fecha_pago else None,
             "platos": self._platos
         }
 
@@ -122,7 +126,8 @@ class Pedido():
             f'''
             SELECT p.id_pedido, p.id_usuario, p.id_administrador, p.fecha_hora,
                    p.estado, p.precio_total, p.metodo_pago,
-                   u.nombre, u.direccion, a.nombre_del_comercio
+                   u.nombre, u.direccion, a.nombre_del_comercio,
+                   p.pagado, p.fecha_pago
             FROM Pedidos p
             JOIN Usuarios u ON u.id_usuario = p.id_usuario
             JOIN Administradores a ON a.id_administrador = p.id_administrador

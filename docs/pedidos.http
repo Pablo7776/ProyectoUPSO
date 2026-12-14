@@ -91,3 +91,13 @@ POST {{url}}/nuevoPedido/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 99, "cantidad": 1}]}
+
+
+### Pieza 3 - listar pedidos del usuario 1 (espera 200 con lista)
+GET {{url}}/pedidos/1
+
+### Pieza 3 - ver un pedido (espera 200)
+GET {{url}}/pedidos/1/1
+
+### Pieza 3 - pedido inexistente (espera 404)
+GET {{url}}/pedidos/1/99

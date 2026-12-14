@@ -17,10 +17,21 @@ def create_pedido(id_usuario):
 @app.route('/pedidos/<int:id_usuario>', methods = ['GET'])
 def get_all_pedidos(id_usuario):
     try:
-        pedido = Pedido.get_all_pedidos(id_usuario)
+        pedidos = Pedido.get_all_pedidos(id_usuario)
+        return jsonify( pedidos ), 200
+    except Exception as e:
+        return jsonify( {"message": e.args[0]} ), 500
+
+
+@app.route('/pedidos/<int:id_usuario>/<int:id_pedido>', methods = ['GET'])
+def get_pedido(id_usuario, id_pedido):
+    try:
+        pedido = Pedido.get_pedido(id_usuario, id_pedido)
+        if pedido is None:
+            return jsonify( {"message": "Pedido no encontrado"} ), 404
         return jsonify( pedido ), 200
     except Exception as e:
-        return jsonify( {"message": e.args[0]} ), 400
+        return jsonify( {"message": e.args[0]} ), 500
 
 
 @app.route('/actualizarPedido/<int:id>', methods = ['PUT'])

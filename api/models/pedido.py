@@ -47,32 +47,79 @@ class Pedido():
         return None
 
     # Constructor base
-    def __init__(self, data):
+    def __init__(self, fila, platos=None):
         """
-        Inicializa una instancia de Pedido con los datos proporcionados.
+        Recibe una fila con las columnas en el orden de _buscar()
+        y la lista de platos del pedido.
         """
-        self._id = data[0]
-        self._id_usuario = data[1]
-        self._fecha_hora = data[2]
-        self._estado = data[3]
-        self._precio_total = float(data[4])  # Convertimos a float explícitamente
-        self._metodo_pago = data[5]
-        self._id_user = data[6]
+        self._id = fila[0]
+        self._id_usuario = fila[1]
+        self._id_administrador = fila[2]
+        self._fecha_hora = fila[3]
+        self._estado = fila[4]
+        self._precio_total = float(fila[5])
+        self._metodo_pago = fila[6]
+        self._nombre_usuario = fila[7]
+        self._direccion_entrega = fila[8]
+        self._nombre_comercio = fila[9]
+        self._platos = platos or []
 
     # Conversión a objeto JSON
     def to_json(self):
-        """
-        Convierte la instancia del pedido a un diccionario JSON.
-        """
         return {
-            "id": self._id,
+            "id_pedido": self._id,
             "id_usuario": self._id_usuario,
-            "fecha_hora": self._fecha_hora,
+            "nombre_usuario": self._nombre_usuario,
+            "direccion_entrega": self._direccion_entrega,
+            "id_administrador": self._id_administrador,
+            "nombre_comercio": self._nombre_comercio,
+            "fecha_hora": self._fecha_hora.strftime("%Y-%m-%d %H:%M:%S"),
             "estado": self._estado,
             "precio_total": self._precio_total,
             "metodo_pago": self._metodo_pago,
-            "id_usuario": self._id_user
+            "platos": self._platos
         }
+
+
+
+    @staticmethod
+    def _obtener_platos(cursor, id_pedido):
+        """Devuelve la lista de platos (el detalle) de un pedido."""
+        cursor.execute(
+            '''
+            SELECT dp.id_plato, pl.nombre, dp.cantidad, dp.subtotal
+            FROM Detalle_Pedido dp
+            JOIN Platos pl ON pl.id_plato = dp.id_plato
+            WHERE dp.id_pedido = %s
+            ''',
+            (id_pedido,)
+        )
+        return [
+            {"id_plato": f[0], "nombre": f[1], "cantidad": f[2], "subtotal": float(f[3])}
+            for f in cursor.fetchall()
+        ]
+
+    @staticmethod
+    def _buscar(cursor, filtro, parametros):
+        """
+        Busca pedidos que cumplan el filtro (un WHERE de SQL) y los devuelve
+        como una lista de diccionarios JSON, cada uno con sus platos.
+        """
+        cursor.execute(
+            f'''
+            SELECT p.id_pedido, p.id_usuario, p.id_administrador, p.fecha_hora,
+                   p.estado, p.precio_total, p.metodo_pago,
+                   u.nombre, u.direccion, a.nombre_del_comercio
+            FROM Pedidos p
+            JOIN Usuarios u ON u.id_usuario = p.id_usuario
+            JOIN Administradores a ON a.id_administrador = p.id_administrador
+            WHERE {filtro}
+            ORDER BY p.fecha_hora DESC, p.id_pedido DESC
+            ''',
+            parametros
+        )
+        filas = cursor.fetchall()
+        return [Pedido(fila, Pedido._obtener_platos(cursor, fila[0])).to_json() for fila in filas]
 
     @staticmethod
     def _calcular_platos(cursor, platos):
@@ -171,133 +218,28 @@ class Pedido():
             ]
         }
 
-    # @classmethod
-    # def get_all_pedidos(cls):
-    #     """
-    #     Recupera todos los pedidos y sus detalles de la base de datos.
-    #     """
-    #     conn = get_db_connection()
-    #     cursor = conn.cursor()
-    #     try:
-    #         # Obtener todos los pedidos
-    #         cursor.execute('SELECT * FROM Pedidos')
-    #         pedidos = cursor.fetchall()
-    #         print(pedidos)  # Depuración: mostrar pedidos crudos
-
-    #         if len(pedidos) > 0:
-    #             lista_pedidos = []
-
-    #             for pedido in pedidos:
-    #                 id_pedido = pedido[0]
-
-    #                 # Obtener los detalles del pedido
-    #                 cursor.execute(
-    #                     '''
-    #                     SELECT p.nombre, dp.cantidad 
-    #                     FROM Detalle_Pedido dp
-    #                     JOIN Platos p ON dp.id_plato = p.id_plato
-    #                     WHERE dp.id_pedido = %s
-    #                     ''',
-    #                     (id_pedido,)
-    #                 )
-    #                 detalles = cursor.fetchall()
-
-    #                 # Convertir detalles en una lista de diccionarios
-    #                 detalles_lista = [
-    #                     {"nombre": plato[0], "cantidad": plato[1]}
-    #                     for plato in detalles
-    #                 ]
-
-    #                 # Crear un diccionario del pedido con sus detalles
-    #                 pedido_objeto = {
-    #                     "id": pedido[0],
-    #                     "id_usuario": pedido[1],
-    #                     "fecha_hora": pedido[2],
-    #                     "estado": pedido[3],
-    #                     "precio_total": float(pedido[4]),
-    #                     "metodo_pago": pedido[5],
-    #                     "platos": detalles_lista
-    #                 }
-    #                 lista_pedidos.append(pedido_objeto)
-
-    #             return lista_pedidos
-
-    #         # Si no hay pedidos, lanzar un error
-    #         raise DBError("No existen pedidos en la base de datos")
-    #     except Exception as e:
-    #         raise DBError(f"Error al recuperar los pedidos: {str(e)}")
-    #     finally:
-    #         cursor.close()
-    #         conn.close()
-
     @classmethod
     def get_all_pedidos(cls, id_usuario):
-        """
-        Recupera todos los pedidos de un usuario específico y sus detalles de la base de datos.
-        """
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
+        """Todos los pedidos de un usuario, del más nuevo al más viejo."""
+        connection = get_db_connection()
+        cursor = connection.cursor()
         try:
-            # Obtener los pedidos del usuario específico
-            cursor.execute(
-                '''
-                SELECT * FROM Pedidos WHERE id_usuario = %s
-                ''', 
-                (id_usuario,)
-            )
-            pedidos = cursor.fetchall()
-            print(pedidos)  # Depuración: mostrar pedidos crudos
-
-            if len(pedidos) > 0:
-                lista_pedidos = []
-
-                for pedido in pedidos:
-                    id_pedido = pedido[0]
-
-                    # Obtener los detalles del pedido
-                    cursor.execute(
-                        '''
-                        SELECT p.nombre, dp.cantidad 
-                        FROM Detalle_Pedido dp
-                        JOIN Platos p ON dp.id_plato = p.id_plato
-                        WHERE dp.id_pedido = %s
-                        ''',
-                        (id_pedido,)
-                    )
-                    detalles = cursor.fetchall()
-
-                    # Convertir detalles en una lista de diccionarios
-                    detalles_lista = [
-                        {"nombre": plato[0], "cantidad": plato[1]}
-                        for plato in detalles
-                    ]
-
-                    # Crear un diccionario del pedido con sus detalles
-                    pedido_objeto = {
-                        "id": pedido[0],
-                        "id_usuario": pedido[1],
-                        "fecha_hora": pedido[2],
-                        "estado": pedido[3],
-                        "precio_total": float(pedido[4]),
-                        "metodo_pago": pedido[5],
-                        "platos": detalles_lista
-                    }
-                    lista_pedidos.append(pedido_objeto)
-
-                return lista_pedidos
-
-            # Si no hay pedidos, lanzar un error
-            raise DBError("No existen pedidos para este usuario en la base de datos")
-
-        except Exception as e:
-            raise DBError(f"Error al recuperar los pedidos: {str(e)}")
-
+            return cls._buscar(cursor, "p.id_usuario = %s", (id_usuario,))
         finally:
             cursor.close()
-            conn.close()
+            connection.close()
 
-
+    @classmethod
+    def get_pedido(cls, id_usuario, id_pedido):
+        """Un pedido puntual del usuario. Devuelve None si no existe o no es suyo."""
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            pedidos = cls._buscar(cursor, "p.id_pedido = %s AND p.id_usuario = %s", (id_pedido, id_usuario))
+            return pedidos[0] if pedidos else None
+        finally:
+            cursor.close()
+            connection.close()
 
 
     @classmethod

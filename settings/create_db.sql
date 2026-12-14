@@ -63,12 +63,14 @@ CREATE TABLE Platos (
 CREATE TABLE Pedidos (
     id_pedido INT AUTO_INCREMENT PRIMARY KEY,
     id_usuario INT NOT NULL,
+    id_administrador INT NOT NULL, -- Comercio al que se le hace el pedido
     fecha_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
     estado ENUM('pendiente', 'en preparación', 'enviado', 'entregado', 'cancelado') DEFAULT 'pendiente',
     precio_total DECIMAL(10, 2) NOT NULL,
     metodo_pago ENUM('tarjeta', 'efectivo', 'otro') NOT NULL,
     activo BOOLEAN DEFAULT 1, -- Campo para borrado lógico
-    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario)
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario),
+    FOREIGN KEY (id_administrador) REFERENCES Administradores(id_administrador)
 );
 
 

@@ -15,19 +15,15 @@ class User():
     }
 
     @classmethod
-    def validate(cls, data):    
-        print (data)
+    def validate(cls, data):
         if data is None or type(data) != dict:
-            print("error en el diccionario")
             return False
         for key in cls.schema:
-            if key not in data:
-                print("error en key")
+            if key not in data or type(data[key]) != cls.schema[key]:
                 return False
-            if type(data[key]) != cls.schema[key]:
-                print("error en type")
+            if data[key].strip() == "":
                 return False
-            return True
+        return True
 
     def __init__(self, data):
         self._id_usuario = data[0]
@@ -43,7 +39,6 @@ class User():
             "nombre": self._nombre,
             "email": self._email,
             "direccion": self._direccion,
-            "contrasena": self._contrasena,
             "activo": self._activo
         }
 

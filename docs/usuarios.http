@@ -1,0 +1,19 @@
+@url = http://127.0.0.1:5000
+
+### Pieza 1 - dirección numérica (espera 400; antes se aceptaba)
+POST {{url}}/registerUsuario
+Content-Type: application/json
+
+{"nombre": "Test", "email": "test@mail.com", "direccion": 123, "contrasena": "1234"}
+
+### Pieza 1 - nombre vacío (espera 400)
+POST {{url}}/registerUsuario
+Content-Type: application/json
+
+{"nombre": "   ", "email": "test@mail.com", "direccion": "Calle 1", "contrasena": "1234"}
+
+### Pieza 1 - registro válido (espera 201, SIN "contrasena" en la respuesta)
+POST {{url}}/registerUsuario
+Content-Type: application/json
+
+{"nombre": "Test", "email": "test@mail.com", "direccion": "Calle 1", "contrasena": "1234"}

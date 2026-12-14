@@ -203,3 +203,13 @@ PUT {{url}}/administradores/1/pedidos/3/estado
 Content-Type: application/json
 
 {"estado": "pendiente"}
+
+
+### Pieza 7 - historial de Pablo (espera 200, solo entregados y cancelados)
+GET {{url}}/pedidos/1/historial
+
+### Pieza 7 - historial de María (espera 200)
+GET {{url}}/pedidos/2/historial
+
+### Pieza 7 - comparar con todos los pedidos de Pablo (incluye pendientes)
+GET {{url}}/pedidos/1

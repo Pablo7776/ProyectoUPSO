@@ -22,3 +22,16 @@ Content-Type: application/json
 ### Pieza 2 - login correcto (espera 200 con token)
 POST {{url}}/loginUsuario
 Authorization: Basic test@mail.com:1234
+
+
+### Pieza 3 - baja con contraseña incorrecta (espera 401; antes funcionaba)
+PUT {{url}}/desactivarUsuario
+Authorization: Basic test@mail.com:otra
+
+### Pieza 3 - baja correcta (espera 200 con mensaje)
+PUT {{url}}/desactivarUsuario
+Authorization: Basic test@mail.com:1234
+
+### Pieza 3 - intentar loguearse después de la baja (espera 401)
+POST {{url}}/loginUsuario
+Authorization: Basic test@mail.com:1234

@@ -101,3 +101,34 @@ GET {{url}}/pedidos/1/1
 
 ### Pieza 3 - pedido inexistente (espera 404)
 GET {{url}}/pedidos/1/99
+
+
+### Pieza 4 - modificar pedido 1 (espera 200, total 24000)
+PUT {{url}}/pedidos/1/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 2, "cantidad": 3}]}
+
+### Pieza 4 - modificar con plato inexistente (espera 400, el pedido no cambia)
+PUT {{url}}/pedidos/1/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 99, "cantidad": 1}]}
+
+### Pieza 4 - modificar pedido inexistente (espera 404)
+PUT {{url}}/pedidos/1/99
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### Pieza 4 - cancelar pedido 1 (espera 200, estado cancelado)
+PUT {{url}}/pedidos/1/1/cancelar
+
+### Pieza 4 - cancelar otra vez (espera 409)
+PUT {{url}}/pedidos/1/1/cancelar
+
+### Pieza 4 - modificar un pedido cancelado (espera 409)
+PUT {{url}}/pedidos/1/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}]}

@@ -158,6 +158,37 @@ class Pedido():
 
         return lineas, precio_total, id_administrador
 
+    @staticmethod
+    def _guardar_detalle(cursor, id_pedido, lineas):
+        """Inserta las líneas (id_plato, cantidad, subtotal) en Detalle_Pedido."""
+        for id_plato, cantidad, subtotal in lineas:
+            cursor.execute(
+                '''
+                INSERT INTO Detalle_Pedido (id_pedido, id_plato, cantidad, subtotal)
+                VALUES (%s, %s, %s, %s)
+                ''',
+                (id_pedido, id_plato, cantidad, subtotal)
+            )
+
+    @staticmethod
+    def _verificar_pendiente(cursor, id_usuario, id_pedido):
+        """
+        Comprueba que el pedido exista, sea del usuario y siga 'pendiente'.
+        Si no, lanza un DBError con el código HTTP que corresponde.
+        """
+        cursor.execute(
+            'SELECT estado FROM Pedidos WHERE id_pedido = %s AND id_usuario = %s',
+            (id_pedido, id_usuario)
+        )
+        fila = cursor.fetchone()
+        if not fila:
+            raise DBError({"message": "Pedido no encontrado", "code": 404})
+        if fila[0] != 'pendiente':
+            raise DBError({
+                "message": f"El pedido está '{fila[0]}' y ya no se puede modificar ni cancelar",
+                "code": 409
+            })
+
     @classmethod
     def create_pedido(cls, data, id_usuario):
         """
@@ -186,14 +217,7 @@ class Pedido():
             id_pedido = cursor.lastrowid  # id generado por AUTO_INCREMENT
 
             # 4) Insertar cada plato en Detalle_Pedido
-            for id_plato, cantidad, subtotal in lineas:
-                cursor.execute(
-                    '''
-                    INSERT INTO Detalle_Pedido (id_pedido, id_plato, cantidad, subtotal)
-                    VALUES (%s, %s, %s, %s)
-                    ''',
-                    (id_pedido, id_plato, cantidad, subtotal)
-                )
+            cls._guardar_detalle(cursor, id_pedido, lineas)
 
             # 5) Confirmar TODO junto. Si algo falló antes, nunca llega acá.
             connection.commit()
@@ -279,54 +303,63 @@ class Pedido():
 
 
     @classmethod
-    def cancel_pedidos(cls, id_pedido, id_usuario):
+    def update_pedido(cls, id_usuario, id_pedido, data):
         """
-        Cancela un pedido solo si está en estado 'en preparación'.
+        El usuario reemplaza los platos y/o el método de pago de su pedido.
+        Solo se permite mientras el pedido esté 'pendiente'.
         """
+        error = cls.validate(data)
+        if error:
+            raise DBError({"message": error, "code": 400})
+
         connection = get_db_connection()
         cursor = connection.cursor()
-
         try:
-            # Verificar si el pedido pertenece al usuario y su estado
-            cursor.execute(
-                '''
-                SELECT estado FROM Pedidos 
-                WHERE id_pedido = %s AND id_usuario = %s
-                ''',
-                (id_pedido, id_usuario)
-            )
-            row = cursor.fetchone()
+            cls._verificar_pendiente(cursor, id_usuario, id_pedido)
+            lineas, precio_total, id_administrador = cls._calcular_platos(cursor, data["platos"])
 
-            if not row:
-                raise DBError("Pedido no encontrado o no pertenece al usuario.")
+            # Se borra el detalle anterior y se guarda el nuevo
+            cursor.execute('DELETE FROM Detalle_Pedido WHERE id_pedido = %s', (id_pedido,))
+            cls._guardar_detalle(cursor, id_pedido, lineas)
 
-            estado_actual = row[0]
-
-            # Verificar si el estado es 'en preparación'
-            if estado_actual != 'en preparación':
-                raise DBError("El pedido no puede ser cancelado porque no está en preparación.")
-
-            # Actualizar el estado del pedido a 'cancelado'
             cursor.execute(
                 '''
                 UPDATE Pedidos
-                SET estado = %s
+                SET metodo_pago = %s, precio_total = %s, id_administrador = %s
                 WHERE id_pedido = %s
                 ''',
-                ('cancelado', id_pedido)
+                (data["metodo_pago"], precio_total, id_administrador, id_pedido)
             )
             connection.commit()
+            return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
 
-            return {"id_pedido": id_pedido, "estado": "cancelado"}
-
-        except Exception as e:
+        except Exception:
             connection.rollback()
-            raise DBError(f"Error al cancelar el pedido: {str(e)}")
+            raise  # se relanza el mismo error para que la ruta elija el código HTTP
 
         finally:
             cursor.close()
             connection.close()
 
+    @classmethod
+    def cancel_pedido(cls, id_usuario, id_pedido):
+        """
+        El usuario cancela su pedido. Solo se permite mientras esté 'pendiente'
+        (el enunciado dice: antes de que entre en preparación).
+        """
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            cls._verificar_pendiente(cursor, id_usuario, id_pedido)
+            cursor.execute(
+                "UPDATE Pedidos SET estado = 'cancelado' WHERE id_pedido = %s",
+                (id_pedido,)
+            )
+            connection.commit()
+            return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
+        finally:
+            cursor.close()
+            connection.close()
 
 
     @classmethod

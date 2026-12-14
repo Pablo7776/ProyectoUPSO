@@ -1,7 +1,22 @@
 from api import app
 from api.models.pedido import Pedido
+from api.db.db_config import DBError
 from flask import jsonify, request
 
+
+def respuesta_error(e):
+    """
+    Convierte una excepción en una respuesta JSON con el código HTTP correcto.
+    - DBError({"message": ..., "code": ...}) -> usa ese código (404, 409, ...)
+    - DBError("texto")                      -> 400 (datos inválidos)
+    - cualquier otro error                  -> 500 (falla del servidor)
+    """
+    if isinstance(e, DBError):
+        info = e.args[0]
+        if isinstance(info, dict):
+            return jsonify({"message": info["message"]}), info["code"]
+        return jsonify({"message": info}), 400
+    return jsonify({"message": str(e)}), 500
 
 
 @app.route('/nuevoPedido/<int:id_usuario>', methods = ['POST'])
@@ -42,13 +57,22 @@ def update_pedidos(id):
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 400
     
-@app.route('/cancelarPedido/<int:id>/<int:id_usuario>', methods=['PUT'])
-def cancel_pedidos(id, id_usuario):
+@app.route('/pedidos/<int:id_usuario>/<int:id_pedido>', methods=['PUT'])
+def update_pedido(id_usuario, id_pedido):
     try:
-        pedido = Pedido.cancel_pedidos(id, id_usuario)
+        pedido = Pedido.update_pedido(id_usuario, id_pedido, request.get_json(silent=True))
         return jsonify(pedido), 200
     except Exception as e:
-        return jsonify({"message": e.args[0]}), 400
+        return respuesta_error(e)
+
+
+@app.route('/pedidos/<int:id_usuario>/<int:id_pedido>/cancelar', methods=['PUT'])
+def cancel_pedido(id_usuario, id_pedido):
+    try:
+        pedido = Pedido.cancel_pedido(id_usuario, id_pedido)
+        return jsonify(pedido), 200
+    except Exception as e:
+        return respuesta_error(e)
 
     
 

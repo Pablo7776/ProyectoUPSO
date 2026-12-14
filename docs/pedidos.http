@@ -1,5 +1,54 @@
 @url = http://127.0.0.1:5000
 
+### DATOS 1 - registrar administrador (comercio 1)
+POST {{url}}/registerAdministrador
+Content-Type: application/json
+
+{"nombre": "Ana", "email": "ana@comercio.com", "contrasena": "1234", "nombre_del_comercio": "La Esquina", "direccion": "San Martín 50", "imagen": "", "descripcion": "Comida casera"}
+
+### DATOS 2 - registrar otro administrador (comercio 2)
+POST {{url}}/registerAdministrador
+Content-Type: application/json
+
+{"nombre": "Luis", "email": "luis@comercio.com", "contrasena": "1234", "nombre_del_comercio": "Dulce Final", "direccion": "Belgrano 300", "imagen": "", "descripcion": "Postres"}
+
+### DATOS 3 - categoría del comercio 1
+POST {{url}}/nuevaCategoria/administrador:1
+Content-Type: application/json
+
+{"nombre": "Platos Principales", "activo": true}
+
+### DATOS 4 - categoría del comercio 2
+POST {{url}}/nuevaCategoria/administrador:2
+Content-Type: application/json
+
+{"nombre": "Postres", "activo": true}
+
+### DATOS 5 - plato 1 (comercio 1)
+POST {{url}}/nuevoPlato/administrador:1
+Content-Type: application/json
+
+{"nombre": "Milanesa", "descripcion": "Con papas fritas", "precio": 4500.0, "imagen": null, "id_categoria": 1, "calificacion_promedio": null}
+
+### DATOS 6 - plato 2 (comercio 1)
+POST {{url}}/nuevoPlato/administrador:1
+Content-Type: application/json
+
+{"nombre": "Pizza", "descripcion": "Muzzarella", "precio": 8000.0, "imagen": null, "id_categoria": 1, "calificacion_promedio": null}
+
+### DATOS 7 - plato 3 (comercio 2)
+POST {{url}}/nuevoPlato/administrador:2
+Content-Type: application/json
+
+{"nombre": "Flan", "descripcion": "Con dulce de leche", "precio": 3000.0, "imagen": null, "id_categoria": 2, "calificacion_promedio": null}
+
+### DATOS 8 - registrar usuario
+POST {{url}}/registerUsuario
+Content-Type: application/json
+
+{"nombre": "Pablo", "email": "pablo@mail.com", "direccion": "Mitre 100", "contrasena": "1234"}
+
+
 ### Pieza 1 - método de pago inválido (espera 400)
 POST {{url}}/nuevoPedido/1
 Content-Type: application/json
@@ -23,3 +72,22 @@ POST {{url}}/nuevoPedido/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}, {"id_plato": 1, "cantidad": 2}]}
+
+
+### Pieza 2 - crear pedido válido (espera 201, total 17000)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "tarjeta", "platos": [{"id_plato": 1, "cantidad": 2}, {"id_plato": 2, "cantidad": 1}]}
+
+### Pieza 2 - mezclar comercios (espera 400)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}, {"id_plato": 3, "cantidad": 1}]}
+
+### Pieza 2 - plato inexistente (espera 400)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 99, "cantidad": 1}]}

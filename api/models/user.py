@@ -4,7 +4,6 @@ import jwt
 import datetime
 from api import app
 
-app.config['SECRET_KEY'] = "clave_app"  # Se recomienda usar variables de entorno para SECRET_KEY
 
 class User():
     schema = {

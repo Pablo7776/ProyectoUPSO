@@ -46,3 +46,8 @@ Content-Type: application/json
 
 ### Pieza 5 - lista de comercios (espera 200, cada uno con id_administrador)
 GET {{url}}/mostrarComercios
+
+
+### Pieza 6 - login de admin (espera 200 con token, sin advertencia en la consola)
+POST {{url}}/loginAdministrador
+Authorization: Basic ana@comercio.com:1234

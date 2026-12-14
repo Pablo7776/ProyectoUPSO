@@ -122,6 +122,7 @@ DB_PASSWORD=12345678
 DB_NAME=proyectoPedidosDeComidas
 PORT=5000
 HOST=localhost
+SECRET_KEY=una_clave_larga_y_aleatoria
 ```
 
 La configuración en este archivo debe coincidir con la utilizada para crear la base de datos y el usuario. Los valores del ejemplo son los mismos que se definen en los scripts de inicialización en SQL. Cuando el proyecto se despliegue en un servicio en la nube, se definirán valores específicos para esta configuración y el proyecto ya queda preparado para actualizar dichos valores.

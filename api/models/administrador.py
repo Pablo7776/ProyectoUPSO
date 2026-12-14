@@ -89,7 +89,11 @@ class Administrador:
         id_administrador = row[0]
 
         # Recuperar el administrador creado
-        cursor.execute('SELECT * FROM Administradores WHERE id_administrador = %s', (id_administrador,))
+        cursor.execute(
+            '''SELECT id_administrador, nombre, email, nombre_del_comercio, direccion, imagen, descripcion, activo
+               FROM Administradores WHERE id_administrador = %s''',
+            (id_administrador,)
+        )
         nuevo = cursor.fetchone()
         cursor.close()
         connection.close()

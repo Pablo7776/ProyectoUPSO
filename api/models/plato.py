@@ -265,3 +265,61 @@ class Plato:
             return lista
 
         raise DBError("No existe el recurso solicitado")
+
+    @classmethod
+    def get_menu(cls, id_administrador):
+        """
+        Menú público de un comercio: sus datos y sus platos activos
+        agrupados por categoría.
+        """
+        conn = get_db_connection()
+        cursor = conn.cursor()
+        try:
+            # 1) Datos del comercio (solo si está activo)
+            cursor.execute(
+                '''SELECT nombre_del_comercio, descripcion, direccion, imagen
+                   FROM Administradores WHERE id_administrador = %s AND activo = 1''',
+                (id_administrador,)
+            )
+            comercio = cursor.fetchone()
+            if comercio is None:
+                raise DBError({"message": "Comercio no encontrado", "code": 404})
+
+            # 2) Platos activos, con el nombre de su categoría.
+            #    Las 10 primeras columnas están en el orden que espera el constructor de Plato.
+            cursor.execute(
+                '''SELECT p.id_plato, p.nombre, p.descripcion, p.precio, p.imagen,
+                          p.id_categoria, p.id_administrador, p.suma_calificaciones,
+                          p.cantidad_de_votantes, p.activo,
+                          c.nombre
+                   FROM Platos p
+                   JOIN Categorias c ON c.id_categoria = p.id_categoria
+                   WHERE p.id_administrador = %s AND p.activo = 1 AND c.activo = 1
+                   ORDER BY c.nombre, p.nombre''',
+                (id_administrador,)
+            )
+            filas = cursor.fetchall()
+        finally:
+            cursor.close()
+            conn.close()
+
+        # 3) Agrupar los platos por categoría
+        categorias = {}
+        for fila in filas:
+            id_categoria = fila[5]
+            if id_categoria not in categorias:
+                categorias[id_categoria] = {
+                    "id_categoria": id_categoria,
+                    "nombre": fila[10],
+                    "platos": []
+                }
+            categorias[id_categoria]["platos"].append(Plato(fila[:10]).to_json())
+
+        return {
+            "id_administrador": id_administrador,
+            "nombre_del_comercio": comercio[0],
+            "descripcion": comercio[1],
+            "direccion": comercio[2],
+            "imagen": comercio[3],
+            "categorias": list(categorias.values())
+        }

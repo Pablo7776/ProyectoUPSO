@@ -2,3 +2,12 @@
 
 ### Pieza 1 - platos del comercio 1 (el plato 1 tiene que mostrar calificacion_promedio: 5.0)
 GET {{url}}/platos/platosdeladministrador:1
+
+### Pieza 2 - menú del comercio 1 (espera 200, platos agrupados por categoría)
+GET {{url}}/comercios/1/menu
+
+### Pieza 2 - menú del comercio 2 (espera 200, solo Postres)
+GET {{url}}/comercios/2/menu
+
+### Pieza 2 - comercio inexistente (espera 404)
+GET {{url}}/comercios/99/menu

@@ -2,9 +2,18 @@ from api import app
 from api.models.plato import Plato
 from flask import jsonify, request
 from api.utils.security import token_required
+from api.db.db_config import DBError
 
 
-# para Usuarios 
+# Menú público de un comercio, agrupado por categoría
+@app.route('/comercios/<int:id_administrador>/menu', methods=['GET'])
+def get_menu(id_administrador):
+    try:
+        return jsonify(Plato.get_menu(id_administrador)), 200
+    except Exception as e:
+        if isinstance(e, DBError) and isinstance(e.args[0], dict):
+            return jsonify({"message": e.args[0]["message"]}), e.args[0]["code"]
+        return jsonify({"message": str(e)}), 500
 
 @app.route('/platos/platosdeladministrador:<int:id_administrador>', methods = ['GET'])
 #@token_required

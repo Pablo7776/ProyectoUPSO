@@ -132,3 +132,74 @@ PUT {{url}}/pedidos/1/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+
+### DATOS 9 - registrar segundo usuario
+POST {{url}}/registerUsuario
+Content-Type: application/json
+
+{"nombre": "María", "email": "maria@mail.com", "direccion": "Sarmiento 200", "contrasena": "1234"}
+
+### DATOS 10 - pedido de María al comercio 1
+POST {{url}}/nuevoPedido/2
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 2, "cantidad": 2}]}
+
+### Pieza 5 - admin 1 ve todos sus pedidos (espera 200, pedidos de Pablo y María)
+GET {{url}}/administradores/1/pedidos
+
+### Pieza 5 - admin 1 filtra pendientes (espera 200)
+GET {{url}}/administradores/1/pedidos?estado=pendiente
+
+### Pieza 5 - admin 2 no ve pedidos del comercio 1 (espera 200)
+GET {{url}}/administradores/2/pedidos
+
+### Pieza 5 - estado inválido (espera 400)
+GET {{url}}/administradores/1/pedidos?estado=volando
+
+
+### Pieza 6 - saltar de pendiente a entregado (espera 409)
+PUT {{url}}/administradores/1/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "entregado"}
+
+### Pieza 6 - estado inexistente (espera 400)
+PUT {{url}}/administradores/1/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "volando"}
+
+### Pieza 6 - otro comercio toca el pedido (espera 404)
+PUT {{url}}/administradores/2/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "en preparación"}
+
+### Pieza 6 - pendiente -> en preparación (espera 200)
+PUT {{url}}/administradores/1/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "en preparación"}
+
+### Pieza 6 - el usuario ya no puede cancelar (espera 409)
+PUT {{url}}/pedidos/2/3/cancelar
+
+### Pieza 6 - en preparación -> enviado (espera 200)
+PUT {{url}}/administradores/1/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "enviado"}
+
+### Pieza 6 - enviado -> entregado (espera 200)
+PUT {{url}}/administradores/1/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "entregado"}
+
+### Pieza 6 - desde un estado final (espera 409)
+PUT {{url}}/administradores/1/pedidos/3/estado
+Content-Type: application/json
+
+{"estado": "pendiente"}

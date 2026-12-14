@@ -8,6 +8,16 @@ class Pedido():
     # Estados posibles de un pedido (los mismos del ENUM de la tabla Pedidos)
     ESTADOS = ["pendiente", "en preparación", "enviado", "entregado", "cancelado"]
 
+    # Flujo de estados: desde cada estado, a cuáles se puede pasar.
+    # Una lista vacía significa que es un estado final.
+    TRANSICIONES = {
+        "pendiente": ["en preparación", "cancelado"],
+        "en preparación": ["enviado"],
+        "enviado": ["entregado"],
+        "entregado": [],
+        "cancelado": [],
+    }
+
     @classmethod
     def validate(cls, data):
         """
@@ -293,39 +303,45 @@ class Pedido():
             connection.close()
 
     @classmethod
-    def update_pedidos(cls, id):
-    
-            connection = get_db_connection()
-            cursor = connection.cursor()
+    def cambiar_estado(cls, id_administrador, id_pedido, data):
+        """
+        El administrador cambia el estado de un pedido de su comercio,
+        respetando el flujo definido en TRANSICIONES.
+        Body esperado: {"estado": "en preparación"}
+        """
+        nuevo_estado = data.get("estado") if isinstance(data, dict) else None
+        if nuevo_estado not in cls.ESTADOS:
+            raise DBError({"message": f"estado debe ser uno de: {', '.join(cls.ESTADOS)}", "code": 400})
 
-            # Verificar si el pedido existe
-            cursor.execute('SELECT * FROM Pedidos WHERE id_pedido = %s', (id,))
-            row = cursor.fetchone()
-            print("|||||||||||||||||||||||||||")
-            print(id)
-            print("|||||||||||||||||||||||||||")
-            if not row:
-                raise DBError("Pedido no encontrado")
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            cursor.execute(
+                'SELECT estado FROM Pedidos WHERE id_pedido = %s AND id_administrador = %s',
+                (id_pedido, id_administrador)
+            )
+            fila = cursor.fetchone()
+            if not fila:
+                raise DBError({"message": "Pedido no encontrado", "code": 404})
 
-            # Obtener el estado actual
-            estado_actual = row[3]  
-            print(estado_actual)
-            # Lógica para actualizar el estado basado en el estado actual
-            if estado_actual == 'pendiente':
-                nuevo_estado = 'en preparación'
-            elif estado_actual == 'en preparación':
-                nuevo_estado = 'enviado'
-            elif estado_actual == 'enviado':
-                nuevo_estado = 'entregado'
-            else:
-                raise DBError(f"El estado '{estado_actual}' no puede ser actualizado.")
+            estado_actual = fila[0]
+            permitidos = cls.TRANSICIONES[estado_actual]
+            if nuevo_estado not in permitidos:
+                raise DBError({
+                    "message": f"No se puede pasar de '{estado_actual}' a '{nuevo_estado}'. "
+                               f"Permitidos: {', '.join(permitidos) or 'ninguno (estado final)'}",
+                    "code": 409
+                })
 
-            # Actualizar el estado del pedido
             cursor.execute(
                 'UPDATE Pedidos SET estado = %s WHERE id_pedido = %s',
-                (nuevo_estado, id)
+                (nuevo_estado, id_pedido)
             )
             connection.commit()
+            return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
+        finally:
+            cursor.close()
+            connection.close()
 
 
     @classmethod

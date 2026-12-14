@@ -57,13 +57,13 @@ def get_pedidos_administrador(id_administrador):
     except Exception as e:
         return respuesta_error(e)
 
-@app.route('/actualizarPedido/<int:id>', methods = ['PUT'])
-def update_pedidos(id):
+@app.route('/administradores/<int:id_administrador>/pedidos/<int:id_pedido>/estado', methods=['PUT'])
+def cambiar_estado_pedido(id_administrador, id_pedido):
     try:
-        pedido = Pedido.update_pedidos(id)
-        return jsonify( pedido ), 200
+        pedido = Pedido.cambiar_estado(id_administrador, id_pedido, request.get_json(silent=True))
+        return jsonify(pedido), 200
     except Exception as e:
-        return jsonify( {"message": e.args[0]} ), 400
+        return respuesta_error(e)
     
 @app.route('/pedidos/<int:id_usuario>/<int:id_pedido>', methods=['PUT'])
 def update_pedido(id_usuario, id_pedido):

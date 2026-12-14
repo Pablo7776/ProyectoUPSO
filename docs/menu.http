@@ -1,0 +1,4 @@
+@url = http://127.0.0.1:5000
+
+### Pieza 1 - platos del comercio 1 (el plato 1 tiene que mostrar calificacion_promedio: 5.0)
+GET {{url}}/platos/platosdeladministrador:1

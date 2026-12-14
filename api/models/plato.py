@@ -35,8 +35,8 @@ class Plato:
         self._imagen = data[4]
         self._id_categoria = data[5]
         self._id_admin = data[6]
-        self._suma_calificaciones = float(data[6]) if data[7] is not None else 0
-        self._cantidad_de_votantes = int(data[7]) if data[8] is not None else 0
+        self._suma_calificaciones = float(data[7]) if data[7] is not None else 0
+        self._cantidad_de_votantes = int(data[8]) if data[8] is not None else 0
         self._activo = data[9]
 
     # Conversión a objeto JSON

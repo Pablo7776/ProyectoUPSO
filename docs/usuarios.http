@@ -35,3 +35,14 @@ Authorization: Basic test@mail.com:1234
 ### Pieza 3 - intentar loguearse después de la baja (espera 401)
 POST {{url}}/loginUsuario
 Authorization: Basic test@mail.com:1234
+
+
+### Pieza 4 - registro de admin (espera 201, datos en su lugar y SIN contraseña)
+POST {{url}}/registerAdministrador
+Content-Type: application/json
+
+{"nombre": "Test", "email": "admin.test@comercio.com", "contrasena": "1234", "nombre_del_comercio": "Test Comercio", "direccion": "Calle 2", "imagen": "", "descripcion": "Prueba"}
+
+
+### Pieza 5 - lista de comercios (espera 200, cada uno con id_administrador)
+GET {{url}}/mostrarComercios

@@ -9,4 +9,4 @@ def get_all_comercios():
         comercio = Comercio.get_all_comercios()
         return jsonify( comercio ), 200
     except Exception as e:
-        return jsonify( {"message": e.args[0]} ), 400
+        return jsonify( {"message": str(e)} ), 500

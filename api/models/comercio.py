@@ -25,20 +25,15 @@ class Comercio:
 
         return True
 
-    # Constructor base
+    # Constructor base: recibe las columnas en el orden del SELECT de get_all_comercios
     def __init__(self, data):
-        # Mapeo de campos con la tabla Administradores
-        self._id_administrador = data[0]          # id_administrador
-        self._nombre_del_comercio = data[1]       # nombre_del_comercio
-        self._imagen = data[2]                    # imagen
-        self._descripcion = data[3]               # descripcion
-        self._direccion = data[4] 
-        self._nombre = data[5]                  # direccion
-        self._email = data[6]  
-        self._contrasena = data[7]  
-        self._suma_calificaciones = data[8]       # suma_calificaciones
-        self._cantidad_de_votantes = data[9] 
-        self._activo = data[10]       # cantidad_de_votantes
+        self._id_administrador = data[0]
+        self._nombre_del_comercio = data[1]
+        self._imagen = data[2]
+        self._descripcion = data[3]
+        self._direccion = data[4]
+        self._suma_calificaciones = float(data[5])
+        self._cantidad_de_votantes = data[6]
 
     # Conversión a objeto JSON
     def to_json(self):
@@ -48,6 +43,7 @@ class Comercio:
             else None
         )
         return {
+            "id_administrador": self._id_administrador,
             "nombre_del_comercio": self._nombre_del_comercio,
             "descripcion": self._descripcion,
             "imagen": self._imagen,
@@ -59,22 +55,16 @@ class Comercio:
 
     @classmethod
     def get_all_comercios(cls):
+        """Lista de comercios activos. Si no hay ninguno, devuelve una lista vacía."""
         conn = get_db_connection()
         cursor = conn.cursor()
-
         try:
-            # 
-            cursor.execute('SELECT * FROM Administradores WHERE activo = 1', ())
-            data = cursor.fetchall()
+            cursor.execute(
+                '''SELECT id_administrador, nombre_del_comercio, imagen, descripcion, direccion,
+                          suma_calificaciones, cantidad_de_votantes
+                   FROM Administradores WHERE activo = 1'''
+            )
+            return [Comercio(fila).to_json() for fila in cursor.fetchall()]
         finally:
             cursor.close()
             conn.close()
-
-        if len(data) > 0:
-            lista = []
-            for fila in data:
-                objeto = Comercio(fila).to_json()
-                lista.append(objeto)
-            return lista
-
-        raise DBError("No existe el recurso solicitado")

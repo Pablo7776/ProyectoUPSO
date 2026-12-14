@@ -48,6 +48,14 @@ def get_pedido(id_usuario, id_pedido):
     except Exception as e:
         return jsonify( {"message": e.args[0]} ), 500
 
+@app.route('/administradores/<int:id_administrador>/pedidos', methods=['GET'])
+def get_pedidos_administrador(id_administrador):
+    try:
+        estado = request.args.get('estado')  # parámetro opcional: ?estado=pendiente
+        pedidos = Pedido.get_pedidos_administrador(id_administrador, estado)
+        return jsonify(pedidos), 200
+    except Exception as e:
+        return respuesta_error(e)
 
 @app.route('/actualizarPedido/<int:id>', methods = ['PUT'])
 def update_pedidos(id):

@@ -5,6 +5,9 @@ class Pedido():
     # Métodos de pago aceptados (los mismos del ENUM de la tabla Pedidos)
     METODOS_PAGO = ["tarjeta", "efectivo", "otro"]
 
+    # Estados posibles de un pedido (los mismos del ENUM de la tabla Pedidos)
+    ESTADOS = ["pendiente", "en preparación", "enviado", "entregado", "cancelado"]
+
     @classmethod
     def validate(cls, data):
         """
@@ -265,6 +268,29 @@ class Pedido():
             cursor.close()
             connection.close()
 
+
+    @classmethod
+    def get_pedidos_administrador(cls, id_administrador, estado=None):
+        """
+        Pedidos de TODOS los usuarios hechos al comercio de este administrador.
+        Si se indica un estado, devuelve solo los pedidos en ese estado.
+        """
+        if estado is not None and estado not in cls.ESTADOS:
+            raise DBError({"message": f"estado debe ser uno de: {', '.join(cls.ESTADOS)}", "code": 400})
+
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            if estado:
+                return cls._buscar(
+                    cursor,
+                    "p.id_administrador = %s AND p.estado = %s",
+                    (id_administrador, estado)
+                )
+            return cls._buscar(cursor, "p.id_administrador = %s", (id_administrador,))
+        finally:
+            cursor.close()
+            connection.close()
 
     @classmethod
     def update_pedidos(cls, id):

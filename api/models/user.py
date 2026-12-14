@@ -116,27 +116,21 @@ class User():
 
     @classmethod
     def dar_de_baja(cls, auth):
+        """Baja lógica: pide email y contraseña (Basic Auth) y pone activo = 0."""
         if not auth or not auth.username or not auth.password:
             raise DBError({"message": "No autorizado", "code": 401})
-        
+
         connection = get_db_connection()
         cursor = connection.cursor()
-
         try:
-            # Verificar si el administrador existe y está activo
-            cursor.execute('SELECT activo FROM Usuarios WHERE email = %s AND activo = 1', (auth.username,))
+            cursor.execute('SELECT contrasena FROM Usuarios WHERE email = %s AND activo = 1', (auth.username,))
             row = cursor.fetchone()
+            if not row or not check_password_hash(row[0], auth.password):
+                raise DBError({"message": "No autorizado", "code": 401})
 
-            if not row:
-                raise DBError({"message": "Usuario no encontrado", "code": 404})
-
-            if row[0] == 0:  # Ya está inactivo
-                raise DBError({"message": "El usuario ya está dado de baja", "code": 400})
-
-            # Actualizar el estado activo a 0
             cursor.execute('UPDATE Usuarios SET activo = 0 WHERE email = %s', (auth.username,))
             connection.commit()
-
+            return {"message": "Usuario dado de baja"}
         finally:
             cursor.close()
             connection.close()

@@ -93,7 +93,7 @@ class User():
         connection = get_db_connection()
         cursor = connection.cursor()
         # Buscar usuario por email
-        cursor.execute('SELECT id_usuario, nombre, email, direccion, contrasena FROM Usuarios WHERE email = %s', (auth.username,))
+        cursor.execute('SELECT id_usuario, nombre, email, direccion, contrasena FROM Usuarios WHERE email = %s AND activo = 1', (auth.username,))
         row = cursor.fetchone()
 
         if not row or not check_password_hash(row[4], auth.password):  # row[4] es la contraseña hasheada

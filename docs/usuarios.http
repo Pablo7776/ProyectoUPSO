@@ -17,3 +17,8 @@ POST {{url}}/registerUsuario
 Content-Type: application/json
 
 {"nombre": "Test", "email": "test@mail.com", "direccion": "Calle 1", "contrasena": "1234"}
+
+
+### Pieza 2 - login correcto (espera 200 con token)
+POST {{url}}/loginUsuario
+Authorization: Basic test@mail.com:1234

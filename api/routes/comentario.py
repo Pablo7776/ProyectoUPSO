@@ -12,3 +12,13 @@ def create_comentario(id_plato):
         return jsonify(comentario), 201
     except Exception as e:
         return respuesta_error(e)
+
+
+
+# Ver los comentarios de un plato
+@app.route('/platos/<int:id_plato>/comentarios', methods=['GET'])
+def get_comentarios_plato(id_plato):
+    try:
+        return jsonify(Comentario.get_comentarios_plato(id_plato)), 200
+    except Exception as e:
+        return respuesta_error(e)

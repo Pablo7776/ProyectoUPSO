@@ -75,3 +75,13 @@ POST {{url}}/platos/2/comentarios
 Content-Type: application/json
 
 {"id_usuario": 1, "calificacion": 1}
+
+
+### Pieza 4 - comentarios de la Pizza (espera 200, con "La mejor pizza" y el nombre Pablo)
+GET {{url}}/platos/2/comentarios
+
+### Pieza 4 - comentarios de la Milanesa (espera 200, los de la pieza 2)
+GET {{url}}/platos/1/comentarios
+
+### Pieza 4 - plato inexistente (espera 404)
+GET {{url}}/platos/99/comentarios

@@ -115,3 +115,35 @@ class Comentario:
         finally:
             cursor.close()
             connection.close()
+
+    @classmethod
+    def get_comentarios_plato(cls, id_plato):
+        """Comentarios de un plato, del más nuevo al más viejo, con el nombre de quien opinó."""
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            cursor.execute('SELECT 1 FROM Platos WHERE id_plato = %s AND activo = 1', (id_plato,))
+            if not cursor.fetchone():
+                raise DBError({"message": "Plato no encontrado", "code": 404})
+
+            cursor.execute(
+                '''SELECT c.id_comentario, u.nombre, c.calificacion, c.comentario, c.fecha_hora
+                   FROM Comentarios c
+                   JOIN Usuarios u ON u.id_usuario = c.id_usuario
+                   WHERE c.id_plato = %s AND c.activo = 1
+                   ORDER BY c.fecha_hora DESC, c.id_comentario DESC''',
+                (id_plato,)
+            )
+            return [
+                {
+                    "id_comentario": fila[0],
+                    "nombre_usuario": fila[1],
+                    "calificacion": fila[2],
+                    "comentario": fila[3],
+                    "fecha_hora": fila[4].strftime("%Y-%m-%d %H:%M:%S")
+                }
+                for fila in cursor.fetchall()
+            ]
+        finally:
+            cursor.close()
+            connection.close()

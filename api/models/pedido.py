@@ -2,33 +2,49 @@ from api.db.db_config import get_db_connection, DBError
 
 
 class Pedido():
-    # Definimos el esquema para validar datos de entrada
-    schema = {
-        "id_usuario": int,
-        "fecha_hora": (str, type(None)),  # Puede ser una cadena o None (opcional, por defecto la fecha actual)
-        "estado": str,
-        "precio_total": float,
-        "metodo_pago": str
-    }
+    # Métodos de pago aceptados (los mismos del ENUM de la tabla Pedidos)
+    METODOS_PAGO = ["tarjeta", "efectivo", "otro"]
 
     @classmethod
     def validate(cls, data):
         """
-        Valida que los datos proporcionados coincidan con el esquema definido.
+        Valida los datos que envía el cliente al crear o modificar un pedido.
+        Formato esperado:
+        {
+            "metodo_pago": "tarjeta",
+            "platos": [ {"id_plato": 1, "cantidad": 2}, ... ]
+        }
+        Devuelve un mensaje de error (str) o None si todo está bien.
         """
-        if data is None or type(data) != dict:
-            return False
+        if not isinstance(data, dict):
+            return "Se esperaba un objeto JSON"
 
-        # Verificar que los datos contienen todas las claves necesarias
-        for key, value_type in cls.schema.items():
-            if key not in data:
-                return False
+        if data.get("metodo_pago") not in cls.METODOS_PAGO:
+            return f"metodo_pago debe ser uno de: {', '.join(cls.METODOS_PAGO)}"
 
-            # Verificar que el valor sea del tipo esperado
-            if not isinstance(data[key], value_type):
-                return False
+        platos = data.get("platos")
+        if not isinstance(platos, list) or len(platos) == 0:
+            return "El pedido debe contener al menos un plato"
 
-        return True
+        ids_vistos = set()
+        for plato in platos:
+            if not isinstance(plato, dict):
+                return "Cada plato debe ser un objeto con id_plato y cantidad"
+
+            id_plato = plato.get("id_plato")
+            cantidad = plato.get("cantidad")
+
+            # En Python True/False también son int, por eso se excluye bool
+            if not isinstance(id_plato, int) or isinstance(id_plato, bool):
+                return "id_plato debe ser un número entero"
+            if not isinstance(cantidad, int) or isinstance(cantidad, bool) or cantidad < 1:
+                return "cantidad debe ser un número entero mayor a 0"
+
+            if id_plato in ids_vistos:
+                return f"El plato {id_plato} está repetido, usá la cantidad"
+            ids_vistos.add(id_plato)
+
+        return None
 
     # Constructor base
     def __init__(self, data):
@@ -64,14 +80,9 @@ class Pedido():
         Crea un nuevo pedido y sus detalles en la base de datos.
         """
         # Validar entrada
-        if not data or "metodo_pago" not in data or "platos" not in data:
-            raise DBError("Datos del pedido incompletos")
-
-        if not isinstance(data["platos"], list) or len(data["platos"]) == 0:
-            raise DBError("El pedido debe contener al menos un plato")
-
-        if data["metodo_pago"] not in ["tarjeta", "efectivo", "otro"]:
-            raise DBError("Método de pago no válido")
+        error = cls.validate(data)
+        if error:
+            raise DBError(error)
 
         connection = get_db_connection()
         cursor = connection.cursor()

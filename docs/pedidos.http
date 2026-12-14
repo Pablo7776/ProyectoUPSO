@@ -1,0 +1,25 @@
+@url = http://127.0.0.1:5000
+
+### Pieza 1 - método de pago inválido (espera 400)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "bitcoin", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### Pieza 1 - sin platos (espera 400)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": []}
+
+### Pieza 1 - cantidad 0 (espera 400)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 0}]}
+
+### Pieza 1 - plato repetido (espera 400)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}, {"id_plato": 1, "cantidad": 2}]}

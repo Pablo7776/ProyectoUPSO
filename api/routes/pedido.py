@@ -19,23 +19,22 @@ def respuesta_error(e):
     return jsonify({"message": str(e)}), 500
 
 
-@app.route('/nuevoPedido/<int:id_usuario>', methods = ['POST'])
+@app.route('/pedidos/<int:id_usuario>', methods=['POST'])
 def create_pedido(id_usuario):
-    data = request.get_json()
     try:
-        pedido = Pedido.create_pedido(data, id_usuario)
-        return jsonify( pedido) , 201
+        pedido = Pedido.create_pedido(request.get_json(silent=True), id_usuario)
+        return jsonify(pedido), 201
     except Exception as e:
-        return jsonify( {"message" : e.args[0]}), 400
-    
+        return respuesta_error(e)
 
-@app.route('/pedidos/<int:id_usuario>', methods = ['GET'])
+
+@app.route('/pedidos/<int:id_usuario>', methods=['GET'])
 def get_all_pedidos(id_usuario):
     try:
         pedidos = Pedido.get_all_pedidos(id_usuario)
-        return jsonify( pedidos ), 200
+        return jsonify(pedidos), 200
     except Exception as e:
-        return jsonify( {"message": e.args[0]} ), 500
+        return respuesta_error(e)
 
 
 @app.route('/pedidos/<int:id_usuario>/<int:id_pedido>', methods = ['GET'])
@@ -46,7 +45,7 @@ def get_pedido(id_usuario, id_pedido):
             return jsonify( {"message": "Pedido no encontrado"} ), 404
         return jsonify( pedido ), 200
     except Exception as e:
-        return jsonify( {"message": e.args[0]} ), 500
+        return respuesta_error(e)
 
 @app.route('/administradores/<int:id_administrador>/pedidos', methods=['GET'])
 def get_pedidos_administrador(id_administrador):

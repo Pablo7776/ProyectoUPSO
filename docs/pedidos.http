@@ -50,44 +50,44 @@ Content-Type: application/json
 
 
 ### Pieza 1 - método de pago inválido (espera 400)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "bitcoin", "platos": [{"id_plato": 1, "cantidad": 1}]}
 
 ### Pieza 1 - sin platos (espera 400)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": []}
 
 ### Pieza 1 - cantidad 0 (espera 400)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 0}]}
 
 ### Pieza 1 - plato repetido (espera 400)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}, {"id_plato": 1, "cantidad": 2}]}
 
 
 ### Pieza 2 - crear pedido válido (espera 201, total 17000)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "tarjeta", "platos": [{"id_plato": 1, "cantidad": 2}, {"id_plato": 2, "cantidad": 1}]}
 
 ### Pieza 2 - mezclar comercios (espera 400)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}, {"id_plato": 3, "cantidad": 1}]}
 
 ### Pieza 2 - plato inexistente (espera 400)
-POST {{url}}/nuevoPedido/1
+POST {{url}}/pedidos/1
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 99, "cantidad": 1}]}
@@ -141,7 +141,7 @@ Content-Type: application/json
 {"nombre": "María", "email": "maria@mail.com", "direccion": "Sarmiento 200", "contrasena": "1234"}
 
 ### DATOS 10 - pedido de María al comercio 1
-POST {{url}}/nuevoPedido/2
+POST {{url}}/pedidos/2
 Content-Type: application/json
 
 {"metodo_pago": "efectivo", "platos": [{"id_plato": 2, "cantidad": 2}]}
@@ -213,3 +213,28 @@ GET {{url}}/pedidos/2/historial
 
 ### Pieza 7 - comparar con todos los pedidos de Pablo (incluye pendientes)
 GET {{url}}/pedidos/1
+
+
+### Pieza 8 - crear pedido con la ruta nueva (espera 201, formato completo)
+POST {{url}}/pedidos/1
+Content-Type: application/json
+
+{"metodo_pago": "tarjeta", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### Pieza 8 - usuario inexistente (espera 404)
+POST {{url}}/pedidos/99
+Content-Type: application/json
+
+{"metodo_pago": "tarjeta", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### Pieza 8 - JSON roto (espera 400)
+POST {{url}}/pedidos/1
+Content-Type: application/json
+
+esto no es json
+
+### Pieza 8 - la ruta vieja ya no existe (espera 404)
+POST {{url}}/nuevoPedido/1
+Content-Type: application/json
+
+{}

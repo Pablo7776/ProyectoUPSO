@@ -216,10 +216,15 @@ class Pedido():
         cursor = connection.cursor()
 
         try:
-            # 2) Validar los platos contra la base y calcular el total
+            # 2) Verificar que el usuario exista y esté activo
+            cursor.execute('SELECT 1 FROM Usuarios WHERE id_usuario = %s AND activo = 1', (id_usuario,))
+            if not cursor.fetchone():
+                raise DBError({"message": "Usuario no encontrado", "code": 404})
+
+            # 3) Validar los platos contra la base y calcular el total
             lineas, precio_total, id_administrador = cls._calcular_platos(cursor, data["platos"])
 
-            # 3) Insertar el pedido, ya con su comercio y su total
+            # 4) Insertar el pedido, ya con su comercio y su total
             cursor.execute(
                 '''
                 INSERT INTO Pedidos (id_usuario, id_administrador, metodo_pago, estado, precio_total)
@@ -229,31 +234,22 @@ class Pedido():
             )
             id_pedido = cursor.lastrowid  # id generado por AUTO_INCREMENT
 
-            # 4) Insertar cada plato en Detalle_Pedido
+            # 5) Insertar cada plato en Detalle_Pedido
             cls._guardar_detalle(cursor, id_pedido, lineas)
 
-            # 5) Confirmar TODO junto. Si algo falló antes, nunca llega acá.
+            # 6) Confirmar TODO junto. Si algo falló antes, nunca llega acá.
             connection.commit()
 
-        except Exception as e:
+            # 7) Devolver el pedido con el mismo formato que el resto de las rutas
+            return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
+
+        except Exception:
             connection.rollback()  # deshace todo lo que se haya insertado
-            raise DBError(f"Error al crear el pedido: {e}")
+            raise                  # relanza el error original, con su código
 
         finally:
             cursor.close()
             connection.close()
-
-        return {
-            "id_pedido": id_pedido,
-            "id_usuario": id_usuario,
-            "id_administrador": id_administrador,
-            "estado": "pendiente",
-            "precio_total": precio_total,
-            "metodo_pago": data["metodo_pago"],
-            "platos": [
-                {"id_plato": p, "cantidad": c, "subtotal": s} for p, c, s in lineas
-            ]
-        }
 
     @classmethod
     def get_all_pedidos(cls, id_usuario):

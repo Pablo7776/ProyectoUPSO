@@ -1,0 +1,28 @@
+@url = http://127.0.0.1:5000
+
+### Pieza 2 - comentario con calificación (espera 201)
+POST {{url}}/platos/1/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 5, "comentario": "Riquísima"}
+
+### Pieza 2 - solo calificación, sin texto (espera 201)
+POST {{url}}/platos/1/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 4}
+
+### Pieza 2 - calificación fuera de rango (espera 400)
+POST {{url}}/platos/1/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 6}
+
+### Pieza 2 - plato inexistente (espera 404)
+POST {{url}}/platos/99/comentarios
+Content-Type: application/json
+
+{"id_usuario": 1, "calificacion": 5}
+
+### Pieza 2 - el promedio se actualizó en el menú (la Milanesa tiene que mostrar 4.5)
+GET {{url}}/comercios/1/menu

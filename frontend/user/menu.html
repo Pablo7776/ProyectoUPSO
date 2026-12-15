@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Menú - Pedidos UPSO</title>
+    <link rel="stylesheet" href="../common/css/estilos.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <main class="contenedor">
+        <h1 id="nombre-comercio">Menú</h1>
+        <p id="datos-comercio" class="suave"></p>
+        <p id="mensaje" class="mensaje"></p>
+
+        <div class="diseno-menu">
+            <!-- Columna izquierda: platos agrupados por categoría -->
+            <section id="menu"></section>
+
+            <!-- Columna derecha: carrito -->
+            <aside class="tarjeta carrito">
+                <h2>Tu pedido</h2>
+                <div id="lineas-carrito"></div>
+                <p class="total">Total: <span id="total-carrito">$0</span></p>
+
+                <label for="metodo-pago">Forma de pago</label>
+                <select id="metodo-pago">
+                    <option value="tarjeta">Tarjeta (pagás online)</option>
+                    <option value="efectivo">Efectivo (pagás al recibir)</option>
+                    <option value="otro">Otro (pagás al recibir)</option>
+                </select>
+
+                <button id="boton-confirmar" style="width: 100%; margin-top: 1rem;">Confirmar pedido</button>
+                <p id="mensaje-carrito" class="mensaje"></p>
+            </aside>
+        </div>
+    </main>
+
+    <script src="../common/js/common.js"></script>
+    <script src="js/encabezado.js"></script>
+    <script src="js/menu.js"></script>
+    <script src="js/carrito.js"></script>
+</body>
+</html>

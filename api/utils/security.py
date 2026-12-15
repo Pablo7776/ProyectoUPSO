@@ -1,64 +1,43 @@
-from flask import request, jsonify
+from flask import request, jsonify, g
 import jwt
 from functools import wraps
 from api import app
-from api.db.db_config import get_db_connection, DBError
 
 
-def token_required(func):
-    @wraps(func)
-    def decorated(*args, **kwargs):
-        print(kwargs)
-        token = None
+def token_requerido(rol):
+    """
+    Decorador que protege una ruta.
+    - La solicitud debe traer la cabecera 'x-access-token' con el token del login.
+    - El token debe ser válido, no estar vencido y tener el rol indicado
+      ('usuario' o 'administrador').
+    - Si la ruta tiene el id de la cuenta (id_usuario o id_administrador),
+      tiene que coincidir con el id del token: nadie accede a datos de otra cuenta.
+    Si todo está bien, deja el id del token en g.id_token para que la ruta lo use.
+    """
+    campo_id = 'id_usuario' if rol == 'usuario' else 'id_administrador'
 
+    def decorador(func):
+        @wraps(func)
+        def envoltura(*args, **kwargs):
+            token = request.headers.get('x-access-token')
+            if not token:
+                return jsonify({"message": "Falta el token"}), 401
 
-        # La solicitud en una ruta protegida debe incluir una cabecera 'x-access-token' con 
-        # el valor del token obtenido en el login
-        if 'x-access-token' in request.headers:
-            token = request.headers['x-access-token']
-        
-        if not token:
-            return jsonify({"message": "Falta el token"}), 401
-        
-        # Para acceder a recursos de un usuario específico, la ruta debe incluir el id_user
-        # Para acceder a recursos comunes a cualquier usuario, la solicitud debe contener
-        # una cabecera personalizada id_user, con el valor correspondiente
-        id_user = None
+            try:
+                datos = jwt.decode(token, app.config['SECRET_KEY'], algorithms=['HS256'])
+            except jwt.ExpiredSignatureError:
+                return jsonify({"message": "La sesión venció, volvé a iniciar sesión"}), 401
+            except jwt.InvalidTokenError:
+                return jsonify({"message": "Token inválido"}), 401
 
+            if datos.get('rol') != rol:
+                return jsonify({"message": "No tenés permiso para esta acción"}), 403
 
-        # Primero se verifica si la ruta tiene el id_user
-        print("Argumentos de la solicitud: ", kwargs)
-        if 'id_user' in kwargs:
-            id_user = kwargs['id_user']
+            id_token = datos[campo_id]
+            if campo_id in kwargs and kwargs[campo_id] != id_token:
+                return jsonify({"message": "No podés acceder a datos de otra cuenta"}), 403
 
-
-        if id_user is None:
-            # Si no está en la ruta, debe estar en la cabecera
-            if 'id_user' in request.headers:
-                user_id = request.headers['id_user']
-
-
-
-        # Si no se envió el id_user en ninguno de los dos formatos, se bloquea el acceso al recurso
-        # y se rechaza la solicitud
-        if id_user is None:
-            return jsonify({"message": "Falta el usuario"}), 401
-        
-        # El id_user debe coincidir con el propietario del token
-        # Se decodifica y se comprueba si son iguales
-        try:
-            data = jwt.decode(token , app.config['SECRET_KEY'], algorithms = ['HS256'])
-            token_id = data['id']
-
-
-            if int(id_user) != int(token_id):
-                return jsonify({"message": "Error de id"}), 401
-        except Exception as e:
-            print(e)
-            return jsonify({"message": str(e)}), 401
-
-
-        # Si no hubo un retorno previo, entonces el token es válido y pertenece 
-        # al usuario que realiza la solicitud, se continua la ejecución de la consulta
-        return func(*args, **kwargs)
-    return decorated
+            g.id_token = id_token
+            return func(*args, **kwargs)
+        return envoltura
+    return decorador

@@ -1,7 +1,7 @@
 from api import app
 from api.models.plato import Plato
 from flask import jsonify, request
-from api.utils.security import token_required
+from api.utils.security import token_requerido
 from api.db.db_config import DBError
 
 
@@ -16,7 +16,7 @@ def get_menu(id_administrador):
         return jsonify({"message": str(e)}), 500
 
 @app.route('/platos/platosdeladministrador:<int:id_administrador>', methods = ['GET'])
-#@token_required
+
 def obtener_todos_los_platos_de_un_administrador(id_administrador):
     try:
         menus = Plato.get_all_platos_usuarios(id_administrador)
@@ -38,7 +38,7 @@ def create_plato(id_administrador):
 
 
 @app.route('/platos/administrador:<int:id_administrador>', methods = ['GET'])
-#@token_required
+
 def get_all_platos(id_administrador):
     try:
         menus = Plato.get_all_platos(id_administrador)

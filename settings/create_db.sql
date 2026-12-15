@@ -112,3 +112,16 @@ CREATE TABLE Calificaciones (
     FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario) ON DELETE CASCADE,
     FOREIGN KEY (id_administrador) REFERENCES Administradores(id_administrador) ON DELETE CASCADE
 );
+
+
+
+CREATE TABLE Notificaciones (
+    id_notificacion INT AUTO_INCREMENT PRIMARY KEY,
+    id_usuario INT NOT NULL,          -- A quién se le avisa
+    id_pedido INT NOT NULL,           -- Sobre qué pedido
+    mensaje VARCHAR(255) NOT NULL,
+    leida BOOLEAN DEFAULT 0,          -- 0 = nueva, 1 = ya vista
+    fecha_hora DATETIME DEFAULT CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_usuario) REFERENCES Usuarios(id_usuario),
+    FOREIGN KEY (id_pedido) REFERENCES Pedidos(id_pedido)
+);

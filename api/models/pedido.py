@@ -318,7 +318,7 @@ class Pedido():
         cursor = connection.cursor()
         try:
             cursor.execute(
-                'SELECT estado, metodo_pago FROM Pedidos WHERE id_pedido = %s AND id_administrador = %s',
+                'SELECT estado, metodo_pago, id_usuario FROM Pedidos WHERE id_pedido = %s AND id_administrador = %s',
                 (id_pedido, id_administrador)
             )
             fila = cursor.fetchone()
@@ -346,6 +346,14 @@ class Pedido():
                     'UPDATE Pedidos SET pagado = 1, fecha_pago = NOW() WHERE id_pedido = %s',
                     (id_pedido,)
                 )
+
+            # Avisarle al usuario que su pedido cambió de estado
+            id_usuario = fila[2]
+            cursor.execute(
+                '''INSERT INTO Notificaciones (id_usuario, id_pedido, mensaje)
+                   VALUES (%s, %s, %s)''',
+                (id_usuario, id_pedido, f"Tu pedido #{id_pedido} ahora está: {nuevo_estado}")
+            )
 
             connection.commit()
             return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]

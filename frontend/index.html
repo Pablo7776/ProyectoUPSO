@@ -1,75 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-AR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Delivery</title>
-    <link rel="icon" href="./assets/favicon.ico">
-
-    <link rel="stylesheet" href="./common/css/main/pc/style.css"> <!-- css/main/pc/style.ccs || para que pueda acceder al css para el diseño de pc-->
-    <link rel="stylesheet" href="./common/css/main/movil/style.css"> <!-- css/main/pc/style.ccs || para que pueda acceder al css para el diseño de movil-->
+    <!-- La página de inicio redirige a la lista de comercios -->
+    <meta http-equiv="refresh" content="0; url=user/comercios.html">
+    <title>Pedidos UPSO</title>
 </head>
 <body>
-    <header>
-        <div class="logo">
-            <img src="./assets/logo.png" alt="logo"> <!-- Imagen de logo -->
-        </div>
-
-        <nav>
-            <ul>
-                <li><a href="#inicio">Inicio</a></li>
-                <li><a href="#pedidos">Pedidos</a></li>
-                <li><a href="#contactos">Contactos</a></li>
-            </ul>
-        </nav>
-        
-        <div class="auth-cart-cart">
-            <div class="auth-cart" id="userInfo">
-                <!-- El nombre del usuario se mostrará aquí -->
-                <a href="./user/login.html" id="loginLink">Iniciar Sesión</a>
-            </div>
-        
-            <div class="cart">
-                <a href="#">
-                    <img src="./assets/carrito.png" alt="cart"> <!-- Imagen de carrito -->
-                </a>
-            </div>
-        </div>
-    </header>
-
-    <main>
-        <!-- Slider Section -->
-        <div class="slider">
-            <div class="imagenes">
-                <section class="imagen">
-                    <img src="./assets/slider/SliderUno.png" alt=""> <!-- images/slider/SliderUno || Imagen slider uno, DE MOMENTO IMAGENES DE PRUEBA) -->
-                </section>
-    
-                <section class="imagen">
-                    <img src="./assets/slider/SliderDos.png" alt=""> <!-- images/slider/SliderDos || Imagen slider dos, DE MOMENTO IMAGENES DE PRUEBA -->
-                </section>
-                    
-                <section class="imagen">
-                    <img src="./assets/slider/SliderTres.png" alt=""> <!-- images/slider/SliderTres || Imagen slider tres DE MOMENTO IMAGENES DE PRUEBA -->
-                </section>
-    
-                <section class="imagen">
-                    <img src="./assets/slider/SliderCuatro.png" alt=""> <!-- images/slider/SliderCuatro || Imagen slider cuatro, DE MOMENTO IMAGENES DE PRUEBA) -->
-                </section>
-    
-            </div>
-    
-            <!-- Botón para ir a la imagen anterior -->
-            <button class="prev" onclick="prevSlide()">&#60;</button>
-    
-            <!-- Botón para ir a la siguiente imagen -->
-            <button class="next" onclick="nextSlide()">&#62;</button>
-    
-        </div>
-
-    </main>
-
-    <script src="./common/js/main/slider.js"></script> <!-- js/main/slider.js || para el acceder al script para el slider -->
-    <script src="index.js"></script>
+    <p><a href="user/comercios.html">Ir a Pedidos UPSO</a></p>
 </body>
 </html>

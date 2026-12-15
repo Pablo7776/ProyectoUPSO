@@ -51,3 +51,8 @@ GET {{url}}/mostrarComercios
 ### Pieza 6 - login de admin (espera 200 con token, sin advertencia en la consola)
 POST {{url}}/loginAdministrador
 Authorization: Basic ana@comercio.com:1234
+
+
+### Login de Pablo
+POST {{url}}/loginUsuario
+Authorization: Basic pablo@mail.com:1234

@@ -125,6 +125,7 @@ class Administrador:
         token = jwt.encode({
             'nombre': row[1],
             'id_administrador': row[0],
+            'rol': 'administrador',
             'exp': exp_timestamp
         }, app.config['SECRET_KEY'], algorithm="HS256")
 

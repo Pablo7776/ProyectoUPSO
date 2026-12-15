@@ -104,6 +104,7 @@ class User():
             'nombre': row[1],
             'id_usuario': row[0],
             'direccion': row[3],
+            'rol': 'usuario',
             'exp': exp_timestamp
         }, app.config['SECRET_KEY'], algorithm="HS256")
 

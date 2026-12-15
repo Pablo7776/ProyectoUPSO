@@ -76,3 +76,14 @@ def get_historial(id_usuario):
         return jsonify(pedidos), 200
     except Exception as e:
         return respuesta_error(e)
+
+
+
+
+@app.route('/pedidos/<int:id_usuario>/<int:id_pedido>/pagar', methods=['PUT'])
+def pagar_pedido(id_usuario, id_pedido):
+    try:
+        pedido = Pedido.pagar_pedido(id_usuario, id_pedido, request.get_json(silent=True))
+        return jsonify(pedido), 200
+    except Exception as e:
+        return respuesta_error(e)

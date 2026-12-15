@@ -1,5 +1,5 @@
 from api.db.db_config import get_db_connection, DBError
-
+import datetime
 
 class Pedido():
     # Métodos de pago aceptados (los mismos del ENUM de la tabla Pedidos)
@@ -419,6 +419,82 @@ class Pedido():
                 "p.id_usuario = %s AND p.estado IN ('entregado', 'cancelado')",
                 (id_usuario,)
             )
+        finally:
+            cursor.close()
+            connection.close()
+
+
+    @staticmethod
+    def _validar_tarjeta(data):
+        """
+        Valida los datos de una tarjeta (pago simulado: no se guardan).
+        Formato: {"numero_tarjeta": "4111111111111111", "vencimiento": "MM/AA", "cvv": "123"}
+        Devuelve un mensaje de error, o None si son válidos.
+        """
+        if not isinstance(data, dict):
+            return "Se esperaban los datos de la tarjeta"
+
+        numero = str(data.get("numero_tarjeta", "")).replace(" ", "")
+        if not numero.isdigit() or len(numero) != 16:
+            return "numero_tarjeta debe tener 16 dígitos"
+
+        cvv = str(data.get("cvv", ""))
+        if not cvv.isdigit() or len(cvv) != 3:
+            return "cvv debe tener 3 dígitos"
+
+        vencimiento = str(data.get("vencimiento", ""))
+        try:
+            mes, anio = vencimiento.split("/")
+            mes, anio = int(mes), 2000 + int(anio)
+        except ValueError:
+            return "vencimiento debe tener el formato MM/AA"
+        if not 1 <= mes <= 12:
+            return "vencimiento debe tener el formato MM/AA"
+
+        hoy = datetime.date.today()
+        if (anio, mes) < (hoy.year, hoy.month):
+            return "La tarjeta está vencida"
+
+        return None
+
+    @classmethod
+    def pagar_pedido(cls, id_usuario, id_pedido, data):
+        """
+        El usuario paga online un pedido con tarjeta (pago simulado).
+        Los pedidos en efectivo u otro medio se pagan al recibirlos.
+        """
+        connection = get_db_connection()
+        cursor = connection.cursor()
+        try:
+            cursor.execute(
+                'SELECT estado, metodo_pago, pagado FROM Pedidos WHERE id_pedido = %s AND id_usuario = %s',
+                (id_pedido, id_usuario)
+            )
+            fila = cursor.fetchone()
+            if not fila:
+                raise DBError({"message": "Pedido no encontrado", "code": 404})
+
+            estado, metodo_pago, pagado = fila
+            if estado == "cancelado":
+                raise DBError({"message": "No se puede pagar un pedido cancelado", "code": 409})
+            if pagado:
+                raise DBError({"message": "El pedido ya está pagado", "code": 409})
+            if metodo_pago != "tarjeta":
+                raise DBError({
+                    "message": f"Los pedidos con pago en '{metodo_pago}' se pagan al recibirlos",
+                    "code": 409
+                })
+
+            error = cls._validar_tarjeta(data)
+            if error:
+                raise DBError({"message": error, "code": 400})
+
+            cursor.execute(
+                'UPDATE Pedidos SET pagado = 1, fecha_pago = NOW() WHERE id_pedido = %s',
+                (id_pedido,)
+            )
+            connection.commit()
+            return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
         finally:
             cursor.close()
             connection.close()

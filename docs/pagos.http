@@ -1,0 +1,52 @@
+@url = http://127.0.0.1:5000
+
+### Pieza 1 - ver un pedido (espera 200, con "pagado": false y "fecha_pago": null)
+GET {{url}}/pedidos/1/1
+
+### Pieza 1 - el admin también lo ve
+GET {{url}}/administradores/1/pedidos
+
+
+### Pieza 2 - crear pedido con tarjeta (espera 201)
+# @name pedidoTarjeta
+POST {{url}}/pedidos/1
+Content-Type: application/json
+
+{"metodo_pago": "tarjeta", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### Pieza 2 - tarjeta vencida (espera 400)
+PUT {{url}}/pedidos/1/{{pedidoTarjeta.response.body.id_pedido}}/pagar
+Content-Type: application/json
+
+{"numero_tarjeta": "4111 1111 1111 1111", "vencimiento": "01/20", "cvv": "123"}
+
+### Pieza 2 - número incompleto (espera 400)
+PUT {{url}}/pedidos/1/{{pedidoTarjeta.response.body.id_pedido}}/pagar
+Content-Type: application/json
+
+{"numero_tarjeta": "4111", "vencimiento": "12/28", "cvv": "123"}
+
+### Pieza 2 - pago correcto (espera 200, "pagado": true y fecha_pago)
+PUT {{url}}/pedidos/1/{{pedidoTarjeta.response.body.id_pedido}}/pagar
+Content-Type: application/json
+
+{"numero_tarjeta": "4111 1111 1111 1111", "vencimiento": "12/28", "cvv": "123"}
+
+### Pieza 2 - pagar dos veces (espera 409)
+PUT {{url}}/pedidos/1/{{pedidoTarjeta.response.body.id_pedido}}/pagar
+Content-Type: application/json
+
+{"numero_tarjeta": "4111 1111 1111 1111", "vencimiento": "12/28", "cvv": "123"}
+
+### Pieza 2 - crear pedido en efectivo (espera 201)
+# @name pedidoEfectivo
+POST {{url}}/pedidos/1
+Content-Type: application/json
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### Pieza 2 - pagar online un pedido en efectivo (espera 409)
+PUT {{url}}/pedidos/1/{{pedidoEfectivo.response.body.id_pedido}}/pagar
+Content-Type: application/json
+
+{"numero_tarjeta": "4111 1111 1111 1111", "vencimiento": "12/28", "cvv": "123"}

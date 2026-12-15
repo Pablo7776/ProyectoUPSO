@@ -45,3 +45,25 @@ Content-Type: application/json
 
 ### Pieza 2 - aparece la nueva (espera 200 con 1 notificación)
 GET {{url}}/notificaciones/1?no_leidas=1
+
+
+
+### Pieza 2 (token) - login de Pablo
+# @name loginPablo
+POST {{url}}/loginUsuario
+Authorization: Basic pablo@mail.com:1234
+
+### Pieza 2 (token) - sin token (espera 401)
+GET {{url}}/notificaciones/1
+
+### Pieza 2 (token) - con token (espera 200)
+GET {{url}}/notificaciones/1
+x-access-token: {{loginPablo.response.body.token}}
+
+### Pieza 2 (token) - notificaciones de OTRO usuario (espera 403)
+GET {{url}}/notificaciones/2
+x-access-token: {{loginPablo.response.body.token}}
+
+### Pieza 2 (token) - token falso (espera 401)
+GET {{url}}/notificaciones/1
+x-access-token: esto-no-es-un-token

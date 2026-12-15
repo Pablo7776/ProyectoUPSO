@@ -53,3 +53,12 @@ x-access-token: {{loginLuis.response.body.token}}
 
 ### TOKEN - el menú sigue siendo público (espera 200)
 GET {{url}}/comercios/1/menu
+
+
+
+### A1 - plato con precio entero (espera 201; antes daba 400)
+POST {{url}}/nuevoPlato/administrador:1
+Content-Type: application/json
+x-access-token: {{loginAna.response.body.token}}
+
+{"nombre": "Empanada", "descripcion": "De carne", "precio": 900, "imagen": null, "id_categoria": 1, "calificacion_promedio": null}

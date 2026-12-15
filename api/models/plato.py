@@ -4,7 +4,7 @@ class Plato:
     schema = {
         "nombre": str,
         "descripcion": str,
-        "precio": float,
+        "precio": (int, float),  # acepta 4500 y 4500.5
         "imagen": (str, type(None)),  # Puede ser una cadena o None
         "id_categoria": int,
         "calificacion_promedio": (float, type(None))  # Opcional, puede ser None
@@ -124,14 +124,8 @@ class Plato:
             cursor.close()
             conn.close()
 
-        if len(data) > 0:
-            lista = []
-            for fila in data:
-                objeto = Plato(fila).to_json()
-                lista.append(objeto)
-            return lista
-
-        raise DBError("No existe el recurso solicitado")
+        # Si no hay platos, se devuelve una lista vacía (no es un error)
+        return [Plato(fila).to_json() for fila in data]
     
 
 

@@ -86,55 +86,22 @@ class Categoria:
         return Categoria(nuevo).to_json()
 
 
-    @classmethod   
+    @classmethod
     def get_all_categoria(cls, id_administrador):
+        """Categorías activas del administrador. Si no tiene, devuelve una lista vacía."""
         conn = get_db_connection()
         cursor = conn.cursor()
-
         try:
-            # Solo seleccionar categorías activas
             cursor.execute(
                 'SELECT * FROM Categorias WHERE id_administrador = %s AND activo = 1',
                 (id_administrador,)
             )
             data = cursor.fetchall()
-        except Exception as e:
-            raise DBError(f"Error al obtener categorías: {str(e)}")
         finally:
             cursor.close()
             conn.close()
 
-        if data:
-            lista = [Categoria(fila).to_json() for fila in data]
-            return lista
-
-        raise DBError("No existen categorías activas para este administrador")
-    
-
-    @classmethod   
-    def get_all_categoria(cls, id_administrador):
-        conn = get_db_connection()
-        cursor = conn.cursor()
-
-        try:
-            # Solo seleccionar categorías activas
-            cursor.execute(
-                'SELECT * FROM Categorias WHERE id_administrador = %s AND activo = 1',
-                (id_administrador,)
-            )
-            data = cursor.fetchall()
-        except Exception as e:
-            raise DBError(f"Error al obtener categorías: {str(e)}")
-        finally:
-            cursor.close()
-            conn.close()
-
-        if data:
-            lista = [Categoria(fila).to_json() for fila in data]
-            return lista
-
-        raise DBError("No existen categorías activas para este administrador")
-
+        return [Categoria(fila).to_json() for fila in data]
 
     @classmethod
     def get_categoria_by_id(cls, id, id_administrador):

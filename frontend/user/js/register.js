@@ -1,67 +1,45 @@
-function userRegister(){
-    // Obtener los valores ingresados en el formulario
-    const username = document.getElementById('username').value;
-    const password = document.getElementById('password').value;
+// =====================================================================
+// register.js: registro de un usuario nuevo
+// =====================================================================
 
+document.getElementById("form-registro").addEventListener("submit", (evento) => {
+    evento.preventDefault();
 
-    // Elemento para mostrar mensajes al usuario
-    const messageElement = document.getElementById("message");
-    messageElement.classList.remove('error', 'success');
+    const datos = {
+        nombre: document.getElementById("nombre").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        direccion: document.getElementById("direccion").value.trim(),
+        contrasena: document.getElementById("contrasena").value
+    };
+    const repetir = document.getElementById("repetir").value;
+    const mensaje = document.getElementById("mensaje");
+    const boton = document.getElementById("boton-registrar");
 
-
-    // Elementos para mostrar una animación de carga sobre el botón del formulario
-    const submitBtn = document.getElementById('register-btn');
-    const spinner = document.getElementById('loading-spinner');
-
-
-    // Validación de campos
-    if (!username || !password) {
-        messageElement.innerHTML = "Por favor, complete ambos campos.";
-        messageElement.classList.add('error');
+    // Validaciones en el cliente, antes de llamar a la API
+    if (!datos.nombre || !datos.email || !datos.direccion) {
+        mostrarMensaje(mensaje, "Completá todos los campos");
+        return;
+    }
+    if (datos.contrasena !== repetir) {
+        mostrarMensaje(mensaje, "Las contraseñas no coinciden");
         return;
     }
 
+    boton.disabled = true;
+    mostrarMensaje(mensaje, "Creando la cuenta...", "info");
 
-    // Mostrar un mensaje de carga
-    messageElement.innerHTML = "Registrando su cuenta...";
-    // Mostrar el spinner y desactivar el botón mientras se procesa la solicitud
-    spinner.style.display = 'inline-block';
-    submitBtn.disabled = true;
-
-
-    // Configuración de la solicitud
-    const requestOptions = {
-        method: 'POST',
-        headers: {
-            "Content-Type": "application/json"
-        },
-        body: JSON.stringify({ username, password })
-    };
-
-
-    // Realizar la solicitud de creación de usuario
-    fetch(apiURL + '/register', requestOptions)
-        .then(response => handleResponse(response))
-        .then(response => {
-            // El usuario se creó correctamente, si es necesario se usa el 
-            // objeto response para ejecutar más acciones
-            console.log(response)
-            messageElement.innerHTML = "Usuario creado correctamente";
-            messageElement.classList.add('success');            
+    fetch(apiURL + "/registerUsuario", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(datos)
+    })
+        .then(handleResponse)
+        .then(() => {
+            mostrarMensaje(mensaje, "¡Cuenta creada! Te llevamos al inicio de sesión...", "ok");
+            setTimeout(() => window.location.href = "login.html", 1500);
         })
         .catch(error => {
-            // Hubo algún error, ya sea en respueta de la API o error de conexión
-            if (error.message === "Failed to fetch") {
-                messageElement.innerHTML = "No se pudo conectar con el servidor. Verifique su conexión o intente más tarde.";
-            } else {
-                messageElement.innerHTML = error.message || "Error al crear el usuario";
-            }
-            messageElement.classList.add('error');
-            messageElement.classList.add('error');
-        })
-        .finally(() => {
-            // Ocultar el spinner y activar el botón nuevamente
-            spinner.style.display = 'none';
-            submitBtn.disabled = false;
+            mostrarMensaje(mensaje, error.message || "No se pudo crear la cuenta");
+            boton.disabled = false;
         });
-}
+});

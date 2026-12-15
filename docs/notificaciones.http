@@ -24,3 +24,24 @@ PUT {{url}}/administradores/1/pedidos/{{pedidoNotif.response.body.id_pedido}}/es
 Content-Type: application/json
 
 {"estado": "enviado"}
+
+### Pieza 2 - todas las notificaciones del usuario 1 (espera 200)
+GET {{url}}/notificaciones/1
+
+### Pieza 2 - solo las no leídas (espera 200, las 2 de la pieza 1)
+GET {{url}}/notificaciones/1?no_leidas=1
+
+### Pieza 2 - marcar como leídas (espera 200, "2 notificaciones marcadas...")
+PUT {{url}}/notificaciones/1/leidas
+
+### Pieza 2 - no leídas otra vez (espera 200 con [])
+GET {{url}}/notificaciones/1?no_leidas=1
+
+### Pieza 2 - admin entrega el pedido (crea una notificación nueva)
+PUT {{url}}/administradores/1/pedidos/{{pedidoNotif.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "entregado"}
+
+### Pieza 2 - aparece la nueva (espera 200 con 1 notificación)
+GET {{url}}/notificaciones/1?no_leidas=1

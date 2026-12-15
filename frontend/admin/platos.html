@@ -1,0 +1,48 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Platos - Panel del comercio</title>
+    <link rel="stylesheet" href="../common/css/estilos.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <main class="contenedor">
+        <h1>Platos</h1>
+
+        <div class="diseno-menu">
+            <!-- Izquierda: lista de platos -->
+            <section id="lista-platos"></section>
+
+            <!-- Derecha: formulario para crear o editar -->
+            <form id="form-plato" class="tarjeta carrito">
+                <h2 id="titulo-form">Nuevo plato</h2>
+
+                <label for="nombre">Nombre</label>
+                <input type="text" id="nombre" required maxlength="100">
+
+                <label for="descripcion">Descripción</label>
+                <textarea id="descripcion" rows="2" required></textarea>
+
+                <label for="precio">Precio</label>
+                <input type="number" id="precio" required min="1" step="0.01">
+
+                <label for="categoria">Categoría</label>
+                <select id="categoria" required></select>
+
+                <div class="acciones">
+                    <button type="submit" id="boton-guardar">Crear plato</button>
+                    <button type="button" class="boton-secundario" id="boton-cancelar" hidden>Cancelar edición</button>
+                </div>
+                <p id="mensaje" class="mensaje"></p>
+            </form>
+        </div>
+    </main>
+
+    <script src="../common/js/common.js"></script>
+    <script src="js/encabezado.js"></script>
+    <script src="js/platos.js"></script>
+</body>
+</html>

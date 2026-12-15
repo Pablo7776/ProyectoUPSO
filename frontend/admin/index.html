@@ -1,29 +1,12 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es-AR">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Iniciar Sesion</title>
-    <link rel="stylesheet" href="./css/styles.css">
+    <!-- El inicio del panel lleva a los pedidos (si no hay sesión, de ahí va al login) -->
+    <meta http-equiv="refresh" content="0; url=pedidos.html">
+    <title>Panel del comercio</title>
 </head>
 <body>
-    <main class="container">
-        <h2>Iniciar Sesión</h2>
-        <form id="loginForm">
-            <label for="email">Email:</label>
-            <input type="email" id="email" name="email" required>
-
-            <label for="password">Contraseña:</label>
-            <input type="password" id="password" name="password" required>
-
-            <button type="button" id="login-btn" onclick="userLogin()">Ingresar
-                <span class="loading-spinner" id="loading-spinner" style="display:none;">Cargando...</span>
-            </button>
-        </form>
-        <p id="message"></p>
-    </main>
-
-    <script src="../common/js/common.js"></script>
-    <script src="js/login.js"></script>
+    <p><a href="pedidos.html">Ir al panel del comercio</a></p>
 </body>
 </html>

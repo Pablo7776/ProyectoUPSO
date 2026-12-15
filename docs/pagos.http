@@ -50,3 +50,27 @@ PUT {{url}}/pedidos/1/{{pedidoEfectivo.response.body.id_pedido}}/pagar
 Content-Type: application/json
 
 {"numero_tarjeta": "4111 1111 1111 1111", "vencimiento": "12/28", "cvv": "123"}
+
+### Pieza 3 - modificar un pedido pagado (espera 409)
+PUT {{url}}/pedidos/1/{{pedidoTarjeta.response.body.id_pedido}}
+Content-Type: application/json
+
+{"metodo_pago": "tarjeta", "platos": [{"id_plato": 1, "cantidad": 5}]}
+
+### Pieza 3 - admin: pedido en efectivo en preparación
+PUT {{url}}/administradores/1/pedidos/{{pedidoEfectivo.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "en preparación"}
+
+### Pieza 3 - admin: enviado (todavía "pagado": false)
+PUT {{url}}/administradores/1/pedidos/{{pedidoEfectivo.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "enviado"}
+
+### Pieza 3 - admin: entregado (ahora "pagado": true, con fecha_pago)
+PUT {{url}}/administradores/1/pedidos/{{pedidoEfectivo.response.body.id_pedido}}/estado
+Content-Type: application/json
+
+{"estado": "entregado"}

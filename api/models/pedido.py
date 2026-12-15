@@ -318,7 +318,7 @@ class Pedido():
         cursor = connection.cursor()
         try:
             cursor.execute(
-                'SELECT estado FROM Pedidos WHERE id_pedido = %s AND id_administrador = %s',
+                'SELECT estado, metodo_pago FROM Pedidos WHERE id_pedido = %s AND id_administrador = %s',
                 (id_pedido, id_administrador)
             )
             fila = cursor.fetchone()
@@ -338,6 +338,15 @@ class Pedido():
                 'UPDATE Pedidos SET estado = %s WHERE id_pedido = %s',
                 (nuevo_estado, id_pedido)
             )
+
+            # Los pedidos en efectivo u otro medio se cobran al entregarlos
+            metodo_pago = fila[1]
+            if nuevo_estado == "entregado" and metodo_pago != "tarjeta":
+                cursor.execute(
+                    'UPDATE Pedidos SET pagado = 1, fecha_pago = NOW() WHERE id_pedido = %s',
+                    (id_pedido,)
+                )
+                
             connection.commit()
             return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
         finally:

@@ -1,0 +1,348 @@
+/* =====================================================================
+   estilos.css: hoja de estilos compartida por todas las páginas
+   ===================================================================== */
+
+:root {
+    --color-principal: #d9480f;
+    --color-principal-oscuro: #b03a0c;
+    --color-fondo: #f6f4f1;
+    --color-tarjeta: #ffffff;
+    --color-texto: #2b2b2b;
+    --color-suave: #6b6b6b;
+    --color-borde: #e3ded8;
+    --color-ok: #2f8f46;
+    --color-error: #c92a2a;
+    --radio: 10px;
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;
+    background: var(--color-fondo);
+    color: var(--color-texto);
+    line-height: 1.5;
+}
+
+/* ---------------- Encabezado ---------------- */
+.encabezado {
+    background: var(--color-principal);
+    color: #fff;
+    padding: 0.75rem 1.25rem;
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+}
+
+.encabezado a {
+    color: #fff;
+    text-decoration: none;
+}
+
+.marca {
+    font-weight: 700;
+    font-size: 1.25rem;
+}
+
+.navegacion {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 1rem;
+}
+
+.navegacion a:hover {
+    text-decoration: underline;
+}
+
+/* ---------------- Contenido ---------------- */
+.contenedor {
+    max-width: 1000px;
+    margin: 0 auto;
+    padding: 1.5rem 1rem 3rem;
+}
+
+h1 {
+    margin-top: 0;
+}
+
+.tarjeta {
+    background: var(--color-tarjeta);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    padding: 1rem 1.25rem;
+    margin-bottom: 1rem;
+}
+
+.tarjeta h2 {
+    margin-top: 0;
+    font-size: 1.25rem;
+}
+
+.grilla {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 1rem;
+}
+
+.suave {
+    color: var(--color-suave);
+    font-size: 0.9rem;
+}
+
+/* ---------------- Formularios ---------------- */
+.formulario {
+    max-width: 420px;
+    margin: 2rem auto;
+}
+
+label {
+    display: block;
+    font-weight: 600;
+    margin: 0.75rem 0 0.25rem;
+}
+
+input,
+select,
+textarea {
+    width: 100%;
+    padding: 0.6rem 0.7rem;
+    border: 1px solid var(--color-borde);
+    border-radius: 6px;
+    font: inherit;
+}
+
+button,
+.boton {
+    display: inline-block;
+    background: var(--color-principal);
+    color: #fff;
+    border: none;
+    border-radius: 6px;
+    padding: 0.55rem 1rem;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+    text-decoration: none;
+}
+
+button:hover,
+.boton:hover {
+    background: var(--color-principal-oscuro);
+}
+
+button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.boton-secundario {
+    background: #fff;
+    color: var(--color-principal);
+    border: 1px solid var(--color-principal);
+}
+
+.boton-secundario:hover {
+    background: #fff3ec;
+}
+
+.boton-peligro {
+    background: var(--color-error);
+}
+
+.boton-chico {
+    padding: 0.3rem 0.6rem;
+    font-size: 0.85rem;
+}
+
+.formulario button[type="submit"] {
+    width: 100%;
+    margin-top: 1.25rem;
+}
+
+/* ---------------- Mensajes ---------------- */
+.mensaje {
+    margin-top: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 6px;
+}
+
+.mensaje:empty {
+    display: none;
+}
+
+.mensaje.error {
+    background: #fde8e8;
+    color: var(--color-error);
+}
+
+.mensaje.ok {
+    background: #e6f4ea;
+    color: var(--color-ok);
+}
+
+.mensaje.info {
+    background: #eef2f7;
+    color: #33475b;
+}
+
+/* ---------------- Menú y carrito ---------------- */
+.diseno-menu {
+    display: grid;
+    grid-template-columns: 1fr 320px;
+    gap: 1.5rem;
+    align-items: start;
+}
+
+.plato {
+    display: flex;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 0.75rem 0;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.plato:last-child {
+    border-bottom: none;
+}
+
+.precio {
+    font-weight: 700;
+    white-space: nowrap;
+}
+
+.carrito {
+    position: sticky;
+    top: 1rem;
+}
+
+.linea-carrito {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.35rem 0;
+}
+
+.cantidad {
+    display: flex;
+    align-items: center;
+    gap: 0.35rem;
+}
+
+.cantidad button {
+    padding: 0.1rem 0.5rem;
+}
+
+.total {
+    font-size: 1.15rem;
+    font-weight: 700;
+    border-top: 1px solid var(--color-borde);
+    margin-top: 0.5rem;
+    padding-top: 0.5rem;
+}
+
+.comentario {
+    border-left: 3px solid var(--color-borde);
+    padding-left: 0.6rem;
+    margin: 0.4rem 0;
+}
+
+/* ---------------- Pedidos ---------------- */
+.estado {
+    display: inline-block;
+    padding: 0.1rem 0.6rem;
+    border-radius: 999px;
+    font-size: 0.85rem;
+    font-weight: 600;
+    background: #eee;
+}
+
+.estado-pendiente { background: #fff3bf; }
+.estado-en-preparacion { background: #d0ebff; }
+.estado-enviado { background: #e5dbff; }
+.estado-entregado { background: #d3f9d8; }
+.estado-cancelado { background: #ffe3e3; }
+
+.acciones {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.75rem;
+}
+
+/* ---------------- Notificaciones ---------------- */
+.campanita {
+    position: relative;
+    background: transparent;
+    padding: 0.2rem 0.4rem;
+    font-size: 1.2rem;
+}
+
+.campanita:hover {
+    background: rgba(255, 255, 255, 0.15);
+}
+
+.contador {
+    position: absolute;
+    top: -4px;
+    right: -6px;
+    background: #fff;
+    color: var(--color-principal);
+    border-radius: 999px;
+    font-size: 0.7rem;
+    padding: 0 0.35rem;
+    font-weight: 700;
+}
+
+.contador:empty {
+    display: none;
+}
+
+.panel-notificaciones {
+    position: absolute;
+    right: 1rem;
+    top: 3.5rem;
+    width: min(340px, 92vw);
+    background: #fff;
+    color: var(--color-texto);
+    border: 1px solid var(--color-borde);
+    border-radius: var(--radio);
+    box-shadow: 0 6px 20px rgba(0, 0, 0, 0.12);
+    padding: 0.5rem 0.75rem;
+    z-index: 10;
+}
+
+.notificacion {
+    padding: 0.5rem 0;
+    border-bottom: 1px solid var(--color-borde);
+}
+
+.notificacion.nueva {
+    font-weight: 600;
+}
+
+.notificacion:last-child {
+    border-bottom: none;
+}
+
+/* ---------------- Celular ---------------- */
+@media (max-width: 760px) {
+    .diseno-menu {
+        grid-template-columns: 1fr;
+    }
+
+    .carrito {
+        position: static;
+    }
+
+    .encabezado {
+        flex-direction: column;
+        align-items: flex-start;
+    }
+}

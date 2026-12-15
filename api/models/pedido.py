@@ -346,7 +346,7 @@ class Pedido():
                     'UPDATE Pedidos SET pagado = 1, fecha_pago = NOW() WHERE id_pedido = %s',
                     (id_pedido,)
                 )
-                
+
             connection.commit()
             return cls._buscar(cursor, "p.id_pedido = %s", (id_pedido,))[0]
         finally:
@@ -368,6 +368,12 @@ class Pedido():
         cursor = connection.cursor()
         try:
             cls._verificar_pendiente(cursor, id_usuario, id_pedido)
+
+            # Un pedido ya pagado no se puede modificar (cambiaría el total cobrado)
+            cursor.execute('SELECT pagado FROM Pedidos WHERE id_pedido = %s', (id_pedido,))
+            if cursor.fetchone()[0]:
+                raise DBError({"message": "El pedido ya está pagado y no se puede modificar", "code": 409})
+            
             lineas, precio_total, id_administrador = cls._calcular_platos(cursor, data["platos"])
 
             # Se borra el detalle anterior y se guarda el nuevo

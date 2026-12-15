@@ -1,0 +1,33 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ingresar - Panel del comercio</title>
+    <link rel="stylesheet" href="../common/css/estilos.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <main class="contenedor">
+        <form id="form-login" class="tarjeta formulario">
+            <h1>Panel del comercio</h1>
+
+            <label for="email">Email</label>
+            <input type="email" id="email" required>
+
+            <label for="contrasena">Contraseña</label>
+            <input type="password" id="contrasena" required>
+
+            <button type="submit" id="boton-ingresar">Ingresar</button>
+            <p id="mensaje" class="mensaje"></p>
+
+            <p class="suave">¿Tenés un comercio y no te registraste? <a href="register.html">Registralo</a></p>
+        </form>
+    </main>
+
+    <script src="../common/js/common.js"></script>
+    <script src="js/encabezado.js"></script>
+    <script src="js/login.js"></script>
+</body>
+</html>

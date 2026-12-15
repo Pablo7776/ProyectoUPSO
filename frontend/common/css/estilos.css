@@ -19,6 +19,11 @@
     box-sizing: border-box;
 }
 
+/* Que el atributo hidden siempre oculte, aunque otra regla le ponga display */
+[hidden] {
+    display: none !important;
+}
+
 body {
     margin: 0;
     font-family: system-ui, -apple-system, "Segoe UI", Roboto, Arial, sans-serif;

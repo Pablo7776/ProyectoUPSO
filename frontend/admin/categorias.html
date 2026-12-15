@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="es-AR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Categorías - Panel del comercio</title>
+    <link rel="stylesheet" href="../common/css/estilos.css">
+</head>
+<body>
+    <header id="encabezado"></header>
+
+    <main class="contenedor">
+        <h1>Categorías</h1>
+        <p class="suave">Las categorías organizan el menú: entradas, platos principales, postres, bebidas...</p>
+
+        <form id="form-categoria" class="tarjeta">
+            <label for="nombre-categoria">Nueva categoría</label>
+            <div class="acciones" style="margin-top: 0;">
+                <input type="text" id="nombre-categoria" required maxlength="100" style="flex: 1; min-width: 180px;">
+                <button type="submit">Agregar</button>
+            </div>
+            <p id="mensaje" class="mensaje"></p>
+        </form>
+
+        <div id="lista-categorias"></div>
+    </main>
+
+    <script src="../common/js/common.js"></script>
+    <script src="js/encabezado.js"></script>
+    <script src="js/categorias.js"></script>
+</body>
+</html>

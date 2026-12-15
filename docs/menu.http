@@ -11,3 +11,45 @@ GET {{url}}/comercios/2/menu
 
 ### Pieza 2 - comercio inexistente (espera 404)
 GET {{url}}/comercios/99/menu
+
+
+### TOKEN - login de Ana (admin del comercio 1)
+# @name loginAna
+POST {{url}}/loginAdministrador
+Authorization: Basic ana@comercio.com:1234
+
+### TOKEN - login de Luis (admin del comercio 2)
+# @name loginLuis
+POST {{url}}/loginAdministrador
+Authorization: Basic luis@comercio.com:1234
+
+### TOKEN - crear categoría sin token (espera 401)
+POST {{url}}/nuevaCategoria/administrador:1
+Content-Type: application/json
+
+{"nombre": "Entradas", "activo": true}
+
+### TOKEN - Luis crea una categoría en el comercio de Ana (espera 403)
+POST {{url}}/nuevaCategoria/administrador:1
+Content-Type: application/json
+x-access-token: {{loginLuis.response.body.token}}
+
+{"nombre": "Entradas", "activo": true}
+
+### TOKEN - Ana crea una categoría en su comercio (espera 201)
+POST {{url}}/nuevaCategoria/administrador:1
+Content-Type: application/json
+x-access-token: {{loginAna.response.body.token}}
+
+{"nombre": "Entradas", "activo": true}
+
+### TOKEN - Ana ve los pedidos de su comercio (espera 200)
+GET {{url}}/administradores/1/pedidos
+x-access-token: {{loginAna.response.body.token}}
+
+### TOKEN - Luis ve los pedidos del comercio de Ana (espera 403)
+GET {{url}}/administradores/1/pedidos
+x-access-token: {{loginLuis.response.body.token}}
+
+### TOKEN - el menú sigue siendo público (espera 200)
+GET {{url}}/comercios/1/menu

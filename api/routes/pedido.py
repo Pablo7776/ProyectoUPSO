@@ -38,6 +38,7 @@ def get_pedido(id_usuario, id_pedido):
         return respuesta_error(e)
 
 @app.route('/administradores/<int:id_administrador>/pedidos', methods=['GET'])
+@token_requerido('administrador')
 def get_pedidos_administrador(id_administrador):
     try:
         estado = request.args.get('estado')  # parámetro opcional: ?estado=pendiente
@@ -47,6 +48,7 @@ def get_pedidos_administrador(id_administrador):
         return respuesta_error(e)
 
 @app.route('/administradores/<int:id_administrador>/pedidos/<int:id_pedido>/estado', methods=['PUT'])
+@token_requerido('administrador')
 def cambiar_estado_pedido(id_administrador, id_pedido):
     try:
         pedido = Pedido.cambiar_estado(id_administrador, id_pedido, request.get_json(silent=True))

@@ -15,8 +15,8 @@ def get_menu(id_administrador):
             return jsonify({"message": e.args[0]["message"]}), e.args[0]["code"]
         return jsonify({"message": str(e)}), 500
 
+# Lista pública de platos de un comercio (sin agrupar)
 @app.route('/platos/platosdeladministrador:<int:id_administrador>', methods = ['GET'])
-
 def obtener_todos_los_platos_de_un_administrador(id_administrador):
     try:
         menus = Plato.get_all_platos_usuarios(id_administrador)
@@ -27,6 +27,7 @@ def obtener_todos_los_platos_de_un_administrador(id_administrador):
 #para administradores
 
 @app.route('/nuevoPlato/administrador:<int:id_administrador>', methods = ['POST'])
+@token_requerido('administrador')
 def create_plato(id_administrador):
     data = request.get_json()
     try:
@@ -38,7 +39,7 @@ def create_plato(id_administrador):
 
 
 @app.route('/platos/administrador:<int:id_administrador>', methods = ['GET'])
-
+@token_requerido('administrador')
 def get_all_platos(id_administrador):
     try:
         menus = Plato.get_all_platos(id_administrador)
@@ -48,6 +49,7 @@ def get_all_platos(id_administrador):
     
 
 @app.route('/plato/plato:<int:id>/administrador:<int:id_administrador>', methods = ['GET'])
+@token_requerido('administrador')
 def get_plato_by_id(id, id_administrador):
     try:
         menu = Plato.get_plato_by_id(id, id_administrador)
@@ -57,6 +59,7 @@ def get_plato_by_id(id, id_administrador):
     
 
 @app.route('/actualizarPlato/plato:<int:id>/administrador:<int:id_administrador>', methods=['PUT'])
+@token_requerido('administrador')
 def update_plato(id, id_administrador):
     data = request.get_json()
     try:
@@ -69,6 +72,7 @@ def update_plato(id, id_administrador):
 
 
 @app.route('/borrarPlato/plato:<int:id>/administrador:<int:id_administrador>', methods=['PUT'])
+@token_requerido('administrador')
 def delete_plato(id, id_administrador):
     try:
         deleted_plato = Plato.delete_plato(id, id_administrador)

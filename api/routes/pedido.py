@@ -1,4 +1,5 @@
 from api import app
+from api.utils.security import token_requerido
 from api.models.pedido import Pedido
 from api.utils.errores import respuesta_error
 from flask import jsonify, request
@@ -6,6 +7,7 @@ from flask import jsonify, request
 
 
 @app.route('/pedidos/<int:id_usuario>', methods=['POST'])
+@token_requerido('usuario')
 def create_pedido(id_usuario):
     try:
         pedido = Pedido.create_pedido(request.get_json(silent=True), id_usuario)
@@ -15,6 +17,7 @@ def create_pedido(id_usuario):
 
 
 @app.route('/pedidos/<int:id_usuario>', methods=['GET'])
+@token_requerido('usuario')
 def get_all_pedidos(id_usuario):
     try:
         pedidos = Pedido.get_all_pedidos(id_usuario)
@@ -24,6 +27,7 @@ def get_all_pedidos(id_usuario):
 
 
 @app.route('/pedidos/<int:id_usuario>/<int:id_pedido>', methods = ['GET'])
+@token_requerido('usuario')
 def get_pedido(id_usuario, id_pedido):
     try:
         pedido = Pedido.get_pedido(id_usuario, id_pedido)
@@ -51,6 +55,7 @@ def cambiar_estado_pedido(id_administrador, id_pedido):
         return respuesta_error(e)
     
 @app.route('/pedidos/<int:id_usuario>/<int:id_pedido>', methods=['PUT'])
+@token_requerido('usuario')
 def update_pedido(id_usuario, id_pedido):
     try:
         pedido = Pedido.update_pedido(id_usuario, id_pedido, request.get_json(silent=True))
@@ -60,6 +65,7 @@ def update_pedido(id_usuario, id_pedido):
 
 
 @app.route('/pedidos/<int:id_usuario>/<int:id_pedido>/cancelar', methods=['PUT'])
+@token_requerido('usuario')
 def cancel_pedido(id_usuario, id_pedido):
     try:
         pedido = Pedido.cancel_pedido(id_usuario, id_pedido)
@@ -70,6 +76,7 @@ def cancel_pedido(id_usuario, id_pedido):
     
 
 @app.route('/pedidos/<int:id_usuario>/historial', methods=['GET'])
+@token_requerido('usuario')
 def get_historial(id_usuario):
     try:
         pedidos = Pedido.get_historial(id_usuario)
@@ -81,6 +88,7 @@ def get_historial(id_usuario):
 
 
 @app.route('/pedidos/<int:id_usuario>/<int:id_pedido>/pagar', methods=['PUT'])
+@token_requerido('usuario')
 def pagar_pedido(id_usuario, id_pedido):
     try:
         pedido = Pedido.pagar_pedido(id_usuario, id_pedido, request.get_json(silent=True))

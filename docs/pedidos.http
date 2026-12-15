@@ -238,3 +238,34 @@ POST {{url}}/nuevoPedido/1
 Content-Type: application/json
 
 {}
+
+### TOKEN - login de Pablo
+# @name loginPablo
+POST {{url}}/loginUsuario
+Authorization: Basic pablo@mail.com:1234
+
+### TOKEN - login de María
+# @name loginMaria
+POST {{url}}/loginUsuario
+Authorization: Basic maria@mail.com:1234
+
+### TOKEN - mis pedidos sin token (espera 401)
+GET {{url}}/pedidos/1
+
+### TOKEN - mis pedidos con token (espera 200)
+GET {{url}}/pedidos/1
+x-access-token: {{loginPablo.response.body.token}}
+
+### TOKEN - María intenta ver los pedidos de Pablo (espera 403)
+GET {{url}}/pedidos/1
+x-access-token: {{loginMaria.response.body.token}}
+
+### TOKEN - crear pedido con token (espera 201)
+POST {{url}}/pedidos/1
+Content-Type: application/json
+x-access-token: {{loginPablo.response.body.token}}
+
+{"metodo_pago": "efectivo", "platos": [{"id_plato": 1, "cantidad": 1}]}
+
+### TOKEN - el menú sigue siendo público (espera 200)
+GET {{url}}/comercios/1/menu

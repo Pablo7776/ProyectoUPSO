@@ -62,8 +62,9 @@ function api(ruta, opciones = {}) {
             if (error.message === "Failed to fetch" || error instanceof TypeError) {
                 return Promise.reject({ message: "No se pudo conectar con el servidor. ¿Está corriendo la API?" });
             }
-            // Token vencido o inválido: se cierra la sesión
-            if (error.status === 401 && sesion) {
+            // Token vencido o inválido: se cierra la sesión (una sola vez)
+            if (error.status === 401 && sesion && !window.sesionVencida) {
+                window.sesionVencida = true;
                 cerrarSesion();
                 alert("Tu sesión venció. Volvé a iniciar sesión.");
                 window.location.href = "login.html";

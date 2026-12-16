@@ -1,121 +1,86 @@
-# Proyecto Flask
+# Pedidos UPSO: Sistema de Pedidos de Comidas
 
-Repositorio de ejemplo para desarrollar una API RESTful usando Flask con conexion a base de datos
+Proyecto final de la asignatura **Proyecto Informático**.
+**Tema 1: Sistema de Pedidos de Comidas.**
 
-## Requisitos
+Es una aplicación web donde los **usuarios** ven el menú de distintos comercios, arman un pedido, lo pagan y siguen su estado. Los **comercios** (administradores) gestionan su menú y atienden los pedidos.
 
-Se requieren los siguientes programas para la ejecución del proyecto:
+---
 
-- [Python 3.x](https://www.python.org/downloads/)
-- [Git](https://git-scm.com/)
+## Funcionalidades
+
+### Usuario
+- Registro, inicio de sesión y baja de la cuenta.
+- Lista de comercios y **menú organizado por categorías**, con la calificación promedio de cada plato y las opiniones de otros usuarios.
+- **Carrito** de compras, con elección del método de pago (tarjeta, efectivo u otro).
+- **Seguimiento del pedido**: el estado se actualiza solo.
+- **Modificar o cancelar** un pedido mientras está pendiente.
+- **Pago con tarjeta** (simulado). El efectivo se cobra al entregar.
+- **Notificaciones** cada vez que cambia el estado de un pedido.
+- **Historial** de pedidos entregados y cancelados.
+- **Calificar y comentar** los platos de los pedidos recibidos.
+
+### Administrador (comercio)
+- Registro del comercio e inicio de sesión.
+- Gestión de **categorías** y **platos**: crear, editar y borrar.
+- Lista de **pedidos de todos los usuarios**, con filtro por estado.
+- **Cambio de estado** del pedido: pendiente → en preparación → enviado → entregado (o rechazado).
+
+---
+
+## Tecnologías
+
+| Componente | Tecnología |
+|---|---|
+| Base de datos | MySQL / MariaDB (XAMPP) |
+| Servidor (API RESTful) | Python 3 + Flask, `mysql-connector-python`, JWT (`PyJWT`), `flask-cors`, `python-dotenv` |
+| Cliente web | HTML, CSS y JavaScript (`fetch`), sin frameworks |
+| Pruebas de la API | Extensión **REST Client** de VS Code (archivos `.http` en `docs/`) |
+| Control de versiones | Git + GitHub (ramas por funcionalidad y Pull Requests) |
+
+```
+ Navegador (HTML/CSS/JS)  ── JSON por HTTP ──►  API Flask  ── SQL ──►  MySQL
+   http://localhost:8000      x-access-token    :5000                 :3306
+```
+
+---
 
 ## Instalación
 
-### 1. Clonar el repositorio
+### Requisitos
+- [Python 3](https://www.python.org/downloads/)
+- [Git](https://git-scm.com/)
+- [XAMPP](https://www.apachefriends.org/) (MySQL/MariaDB y phpMyAdmin)
+- Un navegador web. Para probar la API: VS Code con la extensión **REST Client**.
 
-Abrir una terminal y ejecutar el comando:
+### 1. Clonar el repositorio y crear el entorno virtual
 
 ```bash
 git clone https://github.com/Pablo7776/ProyectoUPSO
-```
-
-### 2. Navegar al directorio del proyecto
-
-```bash
 cd ProyectoUPSO
-```
-
-### 3. Crear un entorno virtual
-
-En **Windows**:
-
-```bash
-py -3 -m venv .venv
-```
-
-NOTA: Si se produce un error al ejecutar el comando anterior, puede utilizarse alternativamente otra herramienta para la creación del entorno virtual, siguiendo estos pasos:
-```bash
-# sólo si el comando anterior produce un error
-pip install virtualenv
-virtualenv .venv
-```
-
-
-En **macOS/Linux**:
-
-```bash
 python3 -m venv .venv
+source .venv/bin/activate          # Windows: .venv\Scripts\activate
+pip install -r settings/requirements.txt
 ```
 
-### 4. Activar el entorno virtual
+### 2. Crear la base de datos
 
-En **Windows**:
+Iniciar XAMPP (en Linux: `sudo /opt/lampp/lampp start`; en Windows: botón **Start** de MySQL en el Panel de Control) y abrir **http://localhost/phpmyadmin**.
 
-```bash
-.venv\Scripts\activate
-```
+En la pestaña **SQL** ejecutar, en este orden, el contenido de:
 
-NOTA: Si se produce un error al ejecutar el comando anterior, abrir VSC en modo Administrador y ejecutar el siguiente comando para activar los permisos en Windows:
-```bash
-# sólo si el comando anterior produce un error
-Set-ExecutionPolicy RemoteSigned -Scope CurrentUser
-.venv\Scripts\activate
-```
+| Archivo | Qué hace |
+|---|---|
+| `settings/create_db.sql` | Crea la base `proyectoPedidosDeComidas` y sus tablas |
+| `settings/create_user.sql` | Crea el usuario `pedidos_app` que usa la API |
+| `settings/test_seeder.sql` | *(opcional)* Carga datos de demostración |
 
-En **macOS/Linux**:
+### 3. Crear el archivo `.env`
 
-```bash
-source .venv/bin/activate
-```
-
-### 5. Instalar las dependencias
-
-Las dependencias necesarias se encuentran en el archivo `requirements.txt` dentro de la carpeta settings:
-
-```bash
-pip install -r .\settings\requirements.txt
-```
-
-
-### 6. Inicializar la base de datos (estructura, usuario, datos de prueba)
-
-Los archivos de inicialización de la base de datos se encuentran en la carpeta settings
+En la raíz del proyecto, crear `.env` con este contenido:
 
 ```
-├── settings/
-│       └── create_db.sql
-│       └── create_user.sql
-│       └── test_seeder.sql
-```
-- `create_db.sql/`: Contiene las sentencias SQL necesarias para la creación de la base de datos y las tablas.
-- `create_user.sql/`: Contiene las sentencias SQL necesarias para la creación de un usuario que tenga acceso a la base de datos del proyecto.
-- `test_seeder.sql/`: Contiene las sentencias SQL necesarias para insertar datos de prueba en la base de datos (se usa opcionalmente para testing).
-
-Para realizar la inicialización, se puede copiar el contenido de cada archivo y ejecutarlo directamente en la pestaña SQL de phpMyAdmin (o una herramienta similar que se utilice). Los archivos de creación se deben ejecutar desde la pestaña SQL dentro del servidor, mientras que el archivo de insersión de datos de prueba se debe ejecutar desde la pestaña SQL de la base de datos ya creada.  
-
-Alternativamente, se pueden ejecutar los scripts desde la línea de comandos:
-
-```bash
-cd settings
-mysql --default-character-set=utf8mb4   -u root -p -e  "source create_db.sql"
-mysql --default-character-set=utf8mb4   -u root -p -e  "source create_user.sql"
-mysql --default-character-set=utf8mb4   -u root -p -e  "source test_seeder.sql"
-```
-Explicación del comando:
-- `mysql`: Corresponde al ejecutable mysql.exe. Debe estar configurado correctamente como variable de entorno del sistema, de lo contrario no será reconocido. (Equipo->Propiedades->Configuración Avanzada del Sistema->Variables de entorno, agregar a la variable Path la ruta donde se ubica el archivo, ej: C:\xampp\mysql\bin\mysql.exe).
-- `--default-character-set=utf8mb4`: especifica el juego de caracteres (necesario para evitar errores al insertar datos de prueba con caracteres especiales).
-- `-u root`: el flag -u indica que a continuación se encuentra el nombre de usuario que debe utilizarse para la operación. En este ejemplo, el usuario es root. 
-- `-p`: flag para indicar que el usuario tiene contraseña. Se debe completar luego de ejecutar el comando.
-- `-e "source nombre_archivo.sql"`: indica el archivo que se desea ejecutar (ruta relativa al directorio settings).
-
-NOTA: se requiere contar con un usuario `root` para ejecutar correctamente los comandos anteriores.
-
-### 7. Crear un archivo con las variables de entorno
-
-En la raíz del proyecto, crear un archivo `.env` con el siguiente contenido
-
-```
-DB_HOST=localhost
+DB_HOST=127.0.0.1
 DB_PORT=3306
 DB_USER=pedidos_app
 DB_PASSWORD=12345678
@@ -125,42 +90,97 @@ HOST=localhost
 SECRET_KEY=una_clave_larga_y_aleatoria
 ```
 
-La configuración en este archivo debe coincidir con la utilizada para crear la base de datos y el usuario. Los valores del ejemplo son los mismos que se definen en los scripts de inicialización en SQL. Cuando el proyecto se despliegue en un servicio en la nube, se definirán valores específicos para esta configuración y el proyecto ya queda preparado para actualizar dichos valores.
+Para generar una `SECRET_KEY` segura:
+```bash
+python3 -c "import secrets; print(secrets.token_hex(32))"
+```
 
-### 8. Ejecutar el proyecto
+El `.env` está en `.gitignore`: las credenciales **no se suben** al repositorio.
+
+---
+
+## Ejecución
+
+Se necesitan tres cosas funcionando: la base de datos, la API y el frontend.
 
 ```bash
+# 1. Base de datos
+#    Linux:   sudo /opt/lampp/lampp start
+#    Windows: Panel de Control de XAMPP -> Start en MySQL
+
+# 2. API (desde la raíz del proyecto, con el entorno virtual activado)
 python main.py
+
+# 3. Frontend (en otra terminal)
+cd frontend
+python3 -m http.server 8000        # Windows: py -m http.server 8000
 ```
 
-Una vez iniciada la aplicación, acceder desde un navegador a la ruta `http://127.0.0.1:5000/`, y debe observarse la respuesta `{"message": "test ok"}`
-## Estructura del Proyecto
+En Linux, el script `./iniciar.sh` hace los tres pasos con un solo comando (se detiene con `Ctrl+C`).
+
+### Direcciones
+
+| Qué | Dirección |
+|---|---|
+| Sitio de los usuarios | http://localhost:8000/ |
+| Panel de los comercios | http://localhost:8000/admin/ |
+| API | http://localhost:5000/ (responde `{"message": "test ok"}`) |
+
+El frontend se sirve con `http.server` y **no** con doble clic sobre los `.html`: algunos navegadores no comparten el `localStorage` entre archivos abiertos de forma local, y la sesión se perdería al cambiar de página.
+
+### Cuentas de prueba (con `test_seeder.sql`)
+
+Todas usan la contraseña **`1234`**.
+
+| Email | Rol | Datos cargados |
+|---|---|---|
+| `pablo@mail.com` | Usuario | Pedidos entregados y comentados |
+| `maria@mail.com` | Usuario | Un pedido entregado y uno cancelado |
+| `ana@comercio.com` | Administrador | Comercio **La Esquina** (entradas, platos principales y bebidas) |
+| `luis@comercio.com` | Administrador | Comercio **Dulce Final** (postres y cafetería) |
+
+---
+
+## Estructura del proyecto
 
 ```
+ProyectoUPSO/
+├── main.py                  # Punto de entrada: inicia Flask
+├── iniciar.sh               # Levanta todo el sistema (Linux)
 ├── api/
-│   ├── __init__.py
-│   ├── db/
-│       └── db_config.py
-|   ├── models/
-│       └── person.py
-|   ├── routes/
-│       └── person.py
-|   ├── settings/
-│       └── create_db.sql
-│       └── create_user.sql
-│       └── requirements.txt
-│       └── test_seeder.sql
-├── main.py
-├── .venv/
-├── requirements.txt
-└── README.md
+│   ├── __init__.py          # Crea la app Flask, CORS, SECRET_KEY y registra las rutas
+│   ├── db/db_config.py      # Conexión a MySQL (lee el .env)
+│   ├── models/              # Clases con la lógica y el acceso a la base (una por recurso)
+│   │   ├── user.py  administrador.py  comercio.py
+│   │   ├── categoria.py  plato.py
+│   │   ├── pedido.py        # Pedidos, estados, pagos e historial
+│   │   ├── comentario.py  notificacion.py
+│   ├── routes/              # Endpoints de la API (uno por recurso)
+│   └── utils/
+│       ├── security.py      # Decorador token_requerido (JWT + rol)
+│       └── errores.py       # respuesta_error: excepción -> código HTTP
+├── frontend/
+│   ├── index.html           # Redirige a la lista de comercios
+│   ├── common/              # common.js (fetch con token, sesión) y estilos.css (responsive)
+│   ├── user/                # Páginas del usuario
+│   └── admin/               # Panel del comercio
+├── settings/                # Scripts SQL y requirements.txt
+└── docs/                    # Documentación y pruebas de la API (.http)
 ```
 
-- `api/`: Carpeta principal del código fuente de la aplicación.
-- `db/`: Carpeta de configuración de la conexión a la base de datos. Implementa la función get_db_connection(), que debe importarse en cada archivo que requiera realizar una consulta a la base de datos.
-- `models/`: Carpeta de definición de modelos. Habitualmente cada archivo en esta carpeta se nombra de la misma forma que el recurso correspondiente. Implementa una clase con el nombre del recurso, con todas las operaciones asociadas al mismo, incluyendo la interacción con la base de datos.
-- `routes/`: Carpeta de definición de rutas. Habitualmente cada archivo en esta carpeta se nombra de la misma forma que el recurso correspondiente. Debe importar el modelo al que hace referencia (y los relacionados, si es necesario). Define las rutas asociadas al recurso e invoca los métodos implementados en la clase asociada. Se utilizan bloques try-except para gestionar las posibles excepciones y evitar que se detenga el servidor.
-- `settings/`: Carpeta de configuraciones y archivos de inicialización del proyecto. Puede incluir, por ejemplo, un archivo requirements.txt para la instalación de dependencias de python, archivos de scripts SQL para la inicialización de bases de datos, inserción de registros de prueba, etc. 
-- `main.py`: Archivo de inicio de la aplicación
-- `requirements.txt`: Archivo que contiene las dependencias del proyecto.
-- `.venv/`: Entorno virtual (esta carpeta está en `.gitignore` y no debe ser incluida en el repositorio).
+**Organización del backend** (la de la cátedra): cada recurso tiene un **modelo** en `models/`, que es una clase con los métodos que operan sobre la base, y un archivo de **rutas** en `routes/`, que define los endpoints y llama al modelo.
+
+---
+
+## Documentación
+
+| Documento | Contenido |
+|---|---|
+| [docs/API.md](docs/API.md) | Referencia de todos los endpoints de la API |
+| [docs/diagramas.md](docs/diagramas.md) | Diagramas UML: casos de uso, clases, base de datos, estados y secuencia |
+| [docs/desarrollo.md](docs/desarrollo.md) | Etapas del desarrollo y decisiones de diseño |
+| `docs/*.http` | Pruebas de la API para REST Client, por recurso |
+
+### Probar la API
+
+Con la extensión **REST Client** de VS Code, abrir cualquier archivo `.http` de `docs/` y hacer clic en **Send Request** sobre cada petición. Las rutas protegidas necesitan la cabecera `x-access-token` con el token que devuelve el login. Los archivos ya incluyen peticiones de login con nombre (`# @name`) para reutilizar el token.
